@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"io"
 	"net/http"
 	"time"
 
@@ -44,6 +45,7 @@ func New(cfg Config) *App {
 	mux := http.NewServeMux()
 	mux.Handle("/api/session", a.Auth)
 	mux.HandleFunc("GET /api/snapshot", a.snapshot)
+	mux.HandleFunc("POST /api/callouts", a.postCallout)
 	mux.Handle("GET /api/stream", a.Hub)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
 	if cfg.WebDir != "" {
@@ -91,6 +93,29 @@ func (a *App) snapshot(w http.ResponseWriter, r *http.Request) {
 		body += a.Callouts.Snapshot()
 	}
 	_, _ = w.Write([]byte(body))
+}
+
+func (a *App) postCallout(w http.ResponseWriter, r *http.Request) {
+	u, ok := auth.FromContext(r.Context())
+	if !ok {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
+	b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 512))
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	c, ok := a.Callouts.Post(string(b), u.Name, time.Now())
+	if !ok {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	line := c.Line()
+	a.Hub.Publish(line, true)
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.WriteHeader(http.StatusCreated)
+	_, _ = w.Write([]byte(line))
 }
 
 func (a *App) Run(ctx context.Context) {

@@ -187,3 +187,25 @@ func TestUnknownAPIAndMethods(t *testing.T) {
 		t.Fatal("security headers missing")
 	}
 }
+
+func TestPostCallout(t *testing.T) {
+	_, srv, _ := setup(t)
+	line := "c 1 1 spoof L NVDA 18000 19000\n"
+	if res := do(t, "POST", srv.URL+"/api/callouts", line, nil); res.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("anon: %d", res.StatusCode)
+	}
+	ck := sessionCookie(do(t, "POST", srv.URL+"/api/session", `{"code":"moon-code"}`, nil))
+	res := do(t, "POST", srv.URL+"/api/callouts", line, ck)
+	body := readAll(t, res)
+	if res.StatusCode != http.StatusCreated || !strings.Contains(body, " ren L NVDA 18000 19000") || strings.Contains(body, "spoof") {
+		t.Fatalf("post: %d %q", res.StatusCode, body)
+	}
+	for _, bad := range []string{"c 1 1 x L NVDA 19000 18000\n", "c 1 1 x Q NVDA 1 2\n", "c 1 1 x L nvda 1 2\n", "junk", "c 1 1 x L NVDA 0 5\n"} {
+		if res := do(t, "POST", srv.URL+"/api/callouts", bad, ck); res.StatusCode != http.StatusBadRequest {
+			t.Fatalf("%q: %d", bad, res.StatusCode)
+		}
+	}
+	if snap := readAll(t, do(t, "GET", srv.URL+"/api/snapshot", "", ck)); !strings.Contains(snap, " ren L NVDA 18000 19000") {
+		t.Fatalf("not in snapshot")
+	}
+}

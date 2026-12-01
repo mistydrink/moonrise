@@ -323,15 +323,28 @@ export function mount(root, state) {
     sending = true;
     send.disabled = true;
     form.classList.add('busy');
-    setTimeout(() => {
-      const changed = feed.apply(line);
-      if (changed & 2) renderCalls();
-      fields.entry.input.value = '';
-      fields.target.input.value = '';
+    const done = (reply) => {
+      if (reply) {
+        const changed = feed.apply(reply);
+        if (changed & 2) renderCalls();
+        fields.entry.input.value = '';
+        fields.target.input.value = '';
+      } else {
+        shake(fields.entry.wrap);
+        shake(fields.target.wrap);
+      }
       sending = false;
       send.disabled = false;
       form.classList.remove('busy');
-    }, 500);
+    };
+    if (document.documentElement.dataset.mode === 'demo') {
+      setTimeout(() => done(line), 500);
+      return;
+    }
+    fetch(state.api + '/api/callouts', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'text/plain' }, body: line })
+      .then((r) => (r.ok ? r.text() : ''))
+      .catch(() => '')
+      .then(done);
   });
 
   const views = { markets, callouts: callsView, signals: sigView };
