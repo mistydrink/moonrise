@@ -54,6 +54,14 @@ impl Quote {
         }
     }
 
+    pub fn high(&self) -> i64 {
+        self.history.iter().copied().max().unwrap_or(self.price)
+    }
+
+    pub fn low(&self) -> i64 {
+        self.history.iter().copied().min().unwrap_or(self.price)
+    }
+
     pub fn change_bp(&self) -> i64 {
         if self.open <= 0 {
             return 0;
@@ -168,6 +176,101 @@ pub fn format_bp(bp: i64) -> String {
     };
     let a = bp.unsigned_abs();
     format!("{sign}{}.{:02}%", a / 100, a % 100)
+}
+
+pub const BAD_SYM: u32 = 1;
+pub const BAD_ENTRY: u32 = 2;
+pub const BAD_TARGET: u32 = 4;
+pub const BAD_SIDE: u32 = 8;
+
+pub fn parse_price(s: &str) -> Option<i64> {
+    let s = s.trim();
+    let (whole, frac) = match s.split_once('.') {
+        Some((w, f)) => (w, f),
+        None => (s, ""),
+    };
+    if whole.is_empty() && frac.is_empty()
+        || whole.len() > 9
+        || frac.len() > 2
+        || !whole.bytes().all(|b| b.is_ascii_digit())
+        || !frac.bytes().all(|b| b.is_ascii_digit())
+    {
+        return None;
+    }
+    let w: i64 = if whole.is_empty() {
+        0
+    } else {
+        whole.parse().ok()?
+    };
+    let f: i64 = match frac.len() {
+        0 => 0,
+        1 => frac.parse::<i64>().ok()? * 10,
+        _ => frac.parse().ok()?,
+    };
+    let v = w * 100 + f;
+    (1..=MAX_CENTS).contains(&v).then_some(v)
+}
+
+pub fn validate_callout(sym: &str, side: &str, entry: &str, target: &str) -> u32 {
+    let mut bad = 0;
+    if !valid_sym(sym.trim()) {
+        bad |= BAD_SYM;
+    }
+    if !matches!(side, "L" | "S") {
+        bad |= BAD_SIDE;
+    }
+    let e = parse_price(entry);
+    let t = parse_price(target);
+    if e.is_none() {
+        bad |= BAD_ENTRY;
+    }
+    if t.is_none() {
+        bad |= BAD_TARGET;
+    }
+    if let (Some(e), Some(t)) = (e, t) {
+        let ok = match side {
+            "L" => t > e,
+            "S" => t < e,
+            _ => true,
+        };
+        if !ok {
+            bad |= BAD_TARGET;
+        }
+    }
+    bad
+}
+
+pub fn momentum(history: &VecDeque<i64>) -> (i32, u32) {
+    let n = history.len();
+    if n < 8 {
+        return (0, 0);
+    }
+    let last = history[n - 1] as f64;
+    let mean = |a: usize, b: usize| -> f64 {
+        history.range(a..b).map(|&v| v as f64).sum::<f64>() / (b - a) as f64
+    };
+    let fast = mean(n - n.min(20).max(4) / 2, n);
+    let slow = mean(n.saturating_sub(60), n);
+    let diff = (fast - slow) / last.max(1.0);
+    let mut vol = 0.0;
+    for i in n.saturating_sub(60) + 1..n {
+        vol += ((history[i] - history[i - 1]) as f64 / last.max(1.0)).abs();
+    }
+    vol /= (n.min(60) - 1) as f64;
+    let strength = if vol > 0.0 {
+        diff.abs() / (vol * 6.0)
+    } else {
+        0.0
+    };
+    let conf = (strength.min(1.0) * 100.0).round() as u32;
+    let dir = if conf < 8 {
+        0
+    } else if diff > 0.0 {
+        1
+    } else {
+        -1
+    };
+    (dir, conf)
 }
 
 pub const CHANGED_QUOTES: u32 = 1;
@@ -371,5 +474,49 @@ mod tests {
         assert_eq!(h, b.quotes()[0].history());
         assert!(h.iter().all(|&v| v > 0));
         assert!(h.iter().any(|&v| v != 12000));
+    }
+
+    #[test]
+    fn parses_prices() {
+        assert_eq!(parse_price("124.5"), Some(12450));
+        assert_eq!(parse_price("0.07"), Some(7));
+        assert_eq!(parse_price("10"), Some(1000));
+        for bad in ["", ".", "1.234", "-1", "abc", "0", "1e3", "1,5"] {
+            assert_eq!(parse_price(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn validates_callouts() {
+        assert_eq!(validate_callout("NVDA", "L", "100", "110"), 0);
+        assert_eq!(validate_callout("NVDA", "S", "100", "90.5"), 0);
+        assert_eq!(validate_callout("nvda", "L", "100", "110"), BAD_SYM);
+        assert_eq!(validate_callout("NVDA", "L", "100", "90"), BAD_TARGET);
+        assert_eq!(validate_callout("NVDA", "S", "100", "110"), BAD_TARGET);
+        assert_eq!(
+            validate_callout("NVDA", "", "x", "y"),
+            BAD_SIDE | BAD_ENTRY | BAD_TARGET
+        );
+    }
+
+    #[test]
+    fn momentum_follows_trend() {
+        let up: VecDeque<i64> = (0..100).map(|i| 10_000 + i * 20).collect();
+        let down: VecDeque<i64> = (0..100).map(|i| 10_000 - i * 20).collect();
+        let flat: VecDeque<i64> = (0..100).map(|_| 10_000).collect();
+        let (d, c) = momentum(&up);
+        assert_eq!(d, 1);
+        assert!(c > 50);
+        assert_eq!(momentum(&down).0, -1);
+        assert_eq!(momentum(&flat), (0, 0));
+        assert_eq!(momentum(&VecDeque::new()), (0, 0));
+    }
+
+    #[test]
+    fn high_low_track_history() {
+        let mut b = Book::new();
+        b.apply("t AAPL 1000 1000\nt AAPL 1200 1000\nt AAPL 900 1000");
+        assert_eq!(b.quotes()[0].high(), 1200);
+        assert_eq!(b.quotes()[0].low(), 900);
     }
 }
