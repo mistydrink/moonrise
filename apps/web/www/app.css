@@ -6,12 +6,12 @@
 }
 
 :root {
-  --bg: #050309;
-  --surface: #0c0816;
-  --line: #1b1430;
-  --text: #d6cfe8;
-  --muted: #7e7598;
-  --accent: #7af3ff;
+  --bg: #040b1c;
+  --surface: #0a1530;
+  --line: #14234a;
+  --text: #c9d6f2;
+  --muted: #6f84b3;
+  --accent: #ffffff;
   --up: #52e0a8;
   --down: #ff5c84;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -22,7 +22,7 @@
 html, body {
   margin: 0;
   height: 100%;
-  background: #000;
+  background: #02060f;
   color: var(--text);
   font: 400 15px/1.5 MoonMono, ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
@@ -49,9 +49,9 @@ html, body {
   height: 56px;
   margin-left: -28px;
   border-radius: 50%;
-  border: 1px solid rgba(122, 243, 255, 0.45);
-  background: rgba(5, 3, 9, 0.6);
-  color: var(--accent);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(4, 11, 28, 0.6);
+  color: var(--text);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -60,13 +60,61 @@ html, body {
 #retry[hidden] { display: none; }
 #retry:active { scale: 0.97; }
 #retry:disabled { opacity: 0.4; }
-#retry:focus-visible, .row:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#retry:focus-visible, .row:focus-visible { outline: 2px solid var(--muted); outline-offset: 3px; }
 
 #app {
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--bg);
+  background:
+    radial-gradient(ellipse 80% 50% at 70% 0%, rgba(40, 80, 170, 0.16), transparent),
+    radial-gradient(0.5px 0.5px at 42% 20%, rgba(255,255,255,0.4) 98%, transparent),
+    radial-gradient(0.8px 0.8px at 10% 69%, rgba(255,255,255,0.16) 98%, transparent),
+    radial-gradient(0.5px 0.5px at 75% 8%, rgba(255,255,255,0.22) 98%, transparent),
+    radial-gradient(0.5px 0.5px at 12% 56%, rgba(255,255,255,0.4) 98%, transparent),
+    radial-gradient(0.5px 0.5px at 31% 12%, rgba(255,255,255,0.4) 98%, transparent),
+    radial-gradient(0.5px 0.5px at 73% 16%, rgba(255,255,255,0.22) 98%, transparent),
+    radial-gradient(0.5px 0.5px at 74% 75%, rgba(255,255,255,0.4) 98%, transparent),
+    radial-gradient(0.8px 0.8px at 29% 6%, rgba(255,255,255,0.22) 98%, transparent),
+    radial-gradient(0.8px 0.8px at 54% 19%, rgba(255,255,255,0.16) 98%, transparent),
+    radial-gradient(0.5px 0.5px at 72% 88%, rgba(255,255,255,0.22) 98%, transparent),
+    radial-gradient(0.8px 0.8px at 75% 74%, rgba(255,255,255,0.22) 98%, transparent),
+    radial-gradient(0.5px 0.5px at 13% 71%, rgba(255,255,255,0.16) 98%, transparent),
+    radial-gradient(1px 1px at 80% 27%, rgba(255,255,255,0.4) 98%, transparent),
+    radial-gradient(0.8px 0.8px at 41% 60%, rgba(255,255,255,0.4) 98%, transparent),
+    radial-gradient(0.6px 0.6px at 39% 32%, rgba(255,255,255,0.22) 98%, transparent),
+    radial-gradient(1px 1px at 11% 74%, rgba(255,255,255,0.3) 98%, transparent),
+    radial-gradient(0.8px 0.8px at 44% 94%, rgba(255,255,255,0.4) 98%, transparent),
+    radial-gradient(1px 1px at 78% 10%, rgba(255,255,255,0.16) 98%, transparent),
+    radial-gradient(0.6px 0.6px at 22% 97%, rgba(255,255,255,0.3) 98%, transparent),
+    radial-gradient(0.5px 0.5px at 63% 54%, rgba(255,255,255,0.16) 98%, transparent),
+    radial-gradient(0.8px 0.8px at 98% 72%, rgba(255,255,255,0.3) 98%, transparent),
+    radial-gradient(1px 1px at 89% 45%, rgba(255,255,255,0.4) 98%, transparent),
+    radial-gradient(1px 1px at 9% 12%, rgba(255,255,255,0.3) 98%, transparent),
+    radial-gradient(0.5px 0.5px at 90% 86%, rgba(255,255,255,0.16) 98%, transparent),
+    radial-gradient(1px 1px at 94% 90%, rgba(255,255,255,0.3) 98%, transparent),
+    radial-gradient(0.8px 0.8px at 37% 92%, rgba(255,255,255,0.4) 98%, transparent),
+    radial-gradient(0.6px 0.6px at 3% 60%, rgba(255,255,255,0.3) 98%, transparent),
+    radial-gradient(0.5px 0.5px at 79% 15%, rgba(255,255,255,0.4) 98%, transparent),
+    radial-gradient(0.6px 0.6px at 28% 99%, rgba(255,255,255,0.3) 98%, transparent),
+    radial-gradient(1px 1px at 95% 32%, rgba(255,255,255,0.4) 98%, transparent),
+    radial-gradient(1px 1px at 64% 11%, rgba(255,255,255,0.22) 98%, transparent),
+    radial-gradient(0.6px 0.6px at 52% 71%, rgba(255,255,255,0.3) 98%, transparent),
+    radial-gradient(1px 1px at 56% 71%, rgba(255,255,255,0.3) 98%, transparent),
+    radial-gradient(0.6px 0.6px at 46% 88%, rgba(255,255,255,0.4) 98%, transparent),
+    radial-gradient(0.6px 0.6px at 20% 11%, rgba(255,255,255,0.22) 98%, transparent),
+    radial-gradient(0.5px 0.5px at 30% 85%, rgba(255,255,255,0.22) 98%, transparent),
+    radial-gradient(0.8px 0.8px at 63% 76%, rgba(255,255,255,0.22) 98%, transparent),
+    radial-gradient(1px 1px at 37% 1%, rgba(255,255,255,0.22) 98%, transparent),
+    radial-gradient(0.6px 0.6px at 69% 48%, rgba(255,255,255,0.3) 98%, transparent),
+    radial-gradient(1px 1px at 89% 66%, rgba(255,255,255,0.16) 98%, transparent),
+    radial-gradient(1px 1px at 88% 72%, rgba(255,255,255,0.4) 98%, transparent),
+    radial-gradient(1px 1px at 52% 51%, rgba(255,255,255,0.16) 98%, transparent),
+    radial-gradient(0.6px 0.6px at 82% 52%, rgba(255,255,255,0.16) 98%, transparent),
+    radial-gradient(0.6px 0.6px at 9% 27%, rgba(255,255,255,0.4) 98%, transparent),
+    radial-gradient(0.5px 0.5px at 15% 44%, rgba(255,255,255,0.16) 98%, transparent),
+    radial-gradient(0.5px 0.5px at 1% 73%, rgba(255,255,255,0.22) 98%, transparent),
+    var(--bg);
   outline: none;
 }
 #app[hidden] { display: none; }
@@ -114,7 +162,7 @@ html, body {
   font-weight: 300;
   line-height: 1.05;
   letter-spacing: -0.03em;
-  text-shadow: 0 0 24px rgba(122, 243, 255, 0.28);
+  text-shadow: 0 0 24px rgba(255, 255, 255, 0.22);
   height: 1.05em;
 }
 .f-chg { font-size: 18px; margin-top: 6px; height: 27px; }
