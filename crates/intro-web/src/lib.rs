@@ -1,7 +1,8 @@
+mod draw;
 mod gl;
 
 use moonrise_ascii::{fit_grid, Frame, GridSpec, Scene, Timeline};
-use moonrise_data::{format_bp, format_cents, Book, Side};
+use moonrise_data::{format_bp, format_cents, momentum, validate_callout, Book, Side};
 use wasm_bindgen::prelude::*;
 use web_sys::HtmlCanvasElement;
 
@@ -159,6 +160,75 @@ impl Feed {
         self.q(i).map(|q| q.version).unwrap_or(0)
     }
 
+    pub fn seed_history(&mut self, seed: f64) {
+        self.book.seed_history(seed as u64);
+    }
+
+    pub fn quote_high(&self, i: u32) -> String {
+        self.q(i)
+            .map(|q| format_cents(q.high()))
+            .unwrap_or_default()
+    }
+
+    pub fn quote_low(&self, i: u32) -> String {
+        self.q(i).map(|q| format_cents(q.low())).unwrap_or_default()
+    }
+
+    pub fn quote_open(&self, i: u32) -> String {
+        self.q(i).map(|q| format_cents(q.open)).unwrap_or_default()
+    }
+
+    pub fn signal_dir(&self, i: u32) -> i32 {
+        self.q(i).map_or(0, |q| momentum(q.history()).0)
+    }
+
+    pub fn signal_conf(&self, i: u32) -> u32 {
+        self.q(i).map_or(0, |q| momentum(q.history()).1)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn draw_chart(
+        &self,
+        canvas: &HtmlCanvasElement,
+        i: u32,
+        w: f64,
+        h: f64,
+        dpr: f64,
+        hover: f64,
+        line: &str,
+        area: &str,
+        grid: &str,
+        text: &str,
+        font: &str,
+    ) -> Result<String, JsValue> {
+        let Some(q) = self.q(i) else {
+            return Ok(String::new());
+        };
+        let p = draw::Palette {
+            line: line.into(),
+            area: area.into(),
+            grid: grid.into(),
+            text: text.into(),
+            font: font.into(),
+        };
+        draw::chart(canvas, q.history(), w, h, dpr, hover, &p)
+    }
+
+    pub fn draw_spark(
+        &self,
+        canvas: &HtmlCanvasElement,
+        i: u32,
+        w: f64,
+        h: f64,
+        dpr: f64,
+        color: &str,
+    ) -> Result<(), JsValue> {
+        match self.q(i) {
+            Some(q) => draw::sparkline(canvas, q.history(), w, h, dpr, color),
+            None => Ok(()),
+        }
+    }
+
     pub fn callout_count(&self) -> u32 {
         self.book.callouts().len() as u32
     }
@@ -200,6 +270,11 @@ impl Feed {
     fn c(&self, i: u32) -> Option<&moonrise_data::Callout> {
         self.book.callouts().get(i as usize)
     }
+}
+
+#[wasm_bindgen]
+pub fn check_callout(sym: &str, side: &str, entry: &str, target: &str) -> u32 {
+    validate_callout(sym, side, entry, target)
 }
 
 impl Default for Feed {

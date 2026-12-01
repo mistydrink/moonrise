@@ -249,7 +249,7 @@ pub fn momentum(history: &VecDeque<i64>) -> (i32, u32) {
     let mean = |a: usize, b: usize| -> f64 {
         history.range(a..b).map(|&v| v as f64).sum::<f64>() / (b - a) as f64
     };
-    let fast = mean(n - n.min(20).max(4) / 2, n);
+    let fast = mean(n - n.clamp(4, 20) / 2, n);
     let slow = mean(n.saturating_sub(60), n);
     let diff = (fast - slow) / last.max(1.0);
     let mut vol = 0.0;

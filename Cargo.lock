@@ -1859,6 +1859,7 @@ version = "0.1.0"
 dependencies = [
  "js-sys",
  "moonrise-ascii",
+ "moonrise-chart",
  "moonrise-data",
  "wasm-bindgen",
  "web-sys",
