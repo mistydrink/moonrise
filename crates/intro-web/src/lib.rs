@@ -2,7 +2,7 @@ mod draw;
 mod gl;
 
 use moonrise_ascii::{fit_grid, Frame, GridSpec, Scene, Timeline};
-use moonrise_data::{format_bp, format_cents, momentum, validate_callout, Book, Side};
+use moonrise_data::{format_bp, format_cents, momentum, parse_price, validate_callout, Book, Side};
 use wasm_bindgen::prelude::*;
 use web_sys::HtmlCanvasElement;
 
@@ -269,6 +269,29 @@ impl Feed {
 
     fn c(&self, i: u32) -> Option<&moonrise_data::Callout> {
         self.book.callouts().get(i as usize)
+    }
+}
+
+#[wasm_bindgen]
+pub fn make_callout(
+    id: f64,
+    ts: f64,
+    author: &str,
+    side: &str,
+    sym: &str,
+    entry: &str,
+    target: &str,
+) -> String {
+    let sym = sym.trim();
+    if validate_callout(sym, side, entry, target) != 0 {
+        return String::new();
+    }
+    match (parse_price(entry), parse_price(target)) {
+        (Some(e), Some(t)) => format!(
+            "c {} {} {author} {side} {sym} {e} {t}",
+            id as u64, ts as i64
+        ),
+        _ => String::new(),
     }
 }
 

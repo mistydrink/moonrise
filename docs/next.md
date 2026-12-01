@@ -6,16 +6,19 @@
 - The intro was too short. First visit is now about 6.6s and returning about 3s (`crates/ascii/src/timeline.rs`).
 - Wants a workable demo site, not a thin shell.
 
-## Done in the last session
-- Intro palette moved to navy, blue and white; galaxy band, meteor and longer beat added. Tests pass.
+## Done
+- Intro palette moved to navy, blue and white; galaxy band, meteor and longer beat added.
+- `app.css` restyled to night-blue tokens with a static CSS starfield; white is only the focus price; up/down colors only on data with +/- and ▲/▼.
+- `crates/data`: per-quote price history ring buffer (cap 600), `seed_history`, high/low, `parse_price`, `validate_callout`, `momentum`; unit tested.
+- `crates/chart`: pure scaling, nice ticks, index lookup; unit tested.
+- `intro-web`: 2D canvas chart (2px line, faint area, 3 grid lines, right axis, hover crosshair with value) and watchlist sparklines; `check_callout`, `make_callout`, signal and stat getters on `Feed`.
+- `dash.js`: hash routes `#markets`, `#callouts` (post form), `#signals` (momentum direction and confidence bar); top nav on desktop, bottom nav with 44px targets on mobile. Screenshots checked at 375, 1440 and 800x380.
 
-## To do, in order
-1. Restyle `app.css` to the navy/white 90/10 tokens with a faint static starfield behind the app. White is the only accent and is used once per screen (the focus price). Up/down colors on data only, always with a +/- sign and ▲/▼ (CVD separation is in the 6–8 band).
-2. Price history in `crates/data`: a ring buffer per quote (cap 600) pushed on change, plus `seed_history(seed)` that walks backwards to the current price so charts have data on first paint. Add unit tests.
-3. A `crates/chart` crate with pure scaling and nice-tick logic (unit tested). Draw from `intro-web` through web-sys 2D context: a 2px line, a faint area fill, 3 recessive grid lines, a right axis in text tokens, and a crosshair with value on hover. One series means no legend. Add sparklines in watchlist rows.
-4. Hash routes in `dash.js`: `#markets` (watchlist, focus price, big chart, open/high/low), `#callouts` (feed plus a post form: symbol, side, entry, target; validated in Rust; submit disabled while sending; invalid fields shake and turn red), `#signals` (model gateway stub; demo signals from momentum in Rust, with direction and a confidence bar). Desktop gets a top nav; mobile gets a bottom nav with 3 items and 44px targets.
-5. Rebuild with `cargo xtask pages`, screenshot at 375, 1440, wide and short landscape, then push.
-6. Hosting: Wrangler needs a Cloudflare login. Without one, `npx wrangler deploy --temporary` gives a URL that must be claimed within 60 minutes.
+## To do
+1. Callout posting only applies locally; add a `POST /api/callouts` in the Go server and send the validated line there outside demo mode.
+2. The signals view is a momentum stub; wire the model gateway when it exists.
+3. Real-data history: the server snapshot has no history, so charts are seeded locally; add a history endpoint.
+4. Hosting: Wrangler needs a Cloudflare login. Without one, `npx wrangler deploy --temporary` gives a URL that must be claimed within 60 minutes.
 
 ## Rules
 No UI text beyond MOONRISE, navigation labels and real data. No code comments. Commit as misty <78385680+mistydrink@users.noreply.github.com> with no Claude attribution. Repo stays private. Run `cargo xtask check` before pushing.
