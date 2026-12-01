@@ -1,0 +1,209 @@
+mod gl;
+
+use moonrise_ascii::{fit_grid, Frame, GridSpec, Scene, Timeline};
+use moonrise_data::{format_bp, format_cents, Book, Side};
+use wasm_bindgen::prelude::*;
+use web_sys::HtmlCanvasElement;
+
+#[wasm_bindgen]
+pub struct Intro {
+    gpu: Option<gl::Gpu>,
+    canvas: HtmlCanvasElement,
+    font: String,
+    scene: Scene,
+    grid: GridSpec,
+    timeline: Timeline,
+    buf: Vec<u8>,
+    last_ms: Option<f64>,
+    progress: f32,
+    loaded: bool,
+    frame: Frame,
+}
+
+#[wasm_bindgen]
+impl Intro {
+    #[wasm_bindgen(constructor)]
+    pub fn new(
+        canvas: HtmlCanvasElement,
+        font: String,
+        returning: bool,
+        reduced: bool,
+    ) -> Result<Intro, JsValue> {
+        let gpu = gl::Gpu::new(&canvas)?;
+        let grid = fit_grid(1.0, 1.0, 1.0);
+        let scene = Scene::new(grid.cols, grid.rows, grid.cell_aspect());
+        Ok(Intro {
+            gpu: Some(gpu),
+            canvas,
+            font,
+            buf: vec![0; scene.buffer_len()],
+            scene,
+            grid,
+            timeline: Timeline::new(returning, reduced),
+            last_ms: None,
+            progress: 0.0,
+            loaded: false,
+            frame: Frame::default(),
+        })
+    }
+
+    pub fn resize(&mut self, css_w: f32, css_h: f32, dpr: f32) -> Result<(), JsValue> {
+        let g = fit_grid(css_w, css_h, dpr);
+        if g == self.grid {
+            return Ok(());
+        }
+        let cell_changed = g.cell_w != self.grid.cell_w || g.cell_h != self.grid.cell_h;
+        self.grid = g;
+        self.scene.resize(g.cols, g.rows, g.cell_aspect());
+        self.buf.resize(self.scene.buffer_len(), 0);
+        self.canvas.set_width(g.canvas_w());
+        self.canvas.set_height(g.canvas_h());
+        let style = self.canvas.style();
+        style.set_property("width", &format!("{}px", g.canvas_w() as f32 / g.dpr))?;
+        style.set_property("height", &format!("{}px", g.canvas_h() as f32 / g.dpr))?;
+        if let Some(gpu) = self.gpu.as_mut() {
+            gpu.resize_cells(g.cols, g.rows)?;
+            if cell_changed || !gpu.has_atlas() {
+                gpu.build_atlas(g.cell_w, g.cell_h, &self.font)?;
+            }
+        }
+        Ok(())
+    }
+
+    pub fn set_progress(&mut self, p: f32, loaded: bool) {
+        self.progress = p;
+        self.loaded = loaded;
+    }
+
+    pub fn frame(&mut self, now_ms: f64) -> u8 {
+        let dt = match self.last_ms {
+            Some(prev) => ((now_ms - prev) / 1000.0) as f32,
+            None => 0.0,
+        };
+        self.last_ms = Some(now_ms);
+        let clear = self.scene.clear_rise();
+        self.frame = self.timeline.step(dt, self.progress, self.loaded, clear);
+        self.scene.render(&self.frame, &mut self.buf);
+        let (mx, my) = self.scene.moon_cell(&self.frame);
+        if let Some(gpu) = self.gpu.as_ref() {
+            gpu.draw(&self.grid, &self.buf, self.frame.dissolve, mx, my);
+        }
+        self.timeline.phase() as u8
+    }
+
+    pub fn begin_handoff(&mut self) {
+        self.timeline.begin_dissolve();
+    }
+
+    pub fn phase(&self) -> u8 {
+        self.timeline.phase() as u8
+    }
+
+    pub fn elapsed(&self) -> f32 {
+        self.timeline.elapsed()
+    }
+
+    pub fn cells(&self) -> u32 {
+        self.grid.cols * self.grid.rows
+    }
+
+    pub fn release(&mut self) {
+        if let Some(gpu) = self.gpu.take() {
+            gpu.release();
+        }
+        self.buf = Vec::new();
+    }
+}
+
+#[wasm_bindgen]
+pub struct Feed {
+    book: Book,
+}
+
+#[wasm_bindgen]
+impl Feed {
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> Feed {
+        Feed { book: Book::new() }
+    }
+
+    pub fn apply(&mut self, text: &str) -> u32 {
+        self.book.apply(text)
+    }
+
+    pub fn quote_count(&self) -> u32 {
+        self.book.quotes().len() as u32
+    }
+
+    pub fn quote_sym(&self, i: u32) -> String {
+        self.q(i).map(|q| q.sym.clone()).unwrap_or_default()
+    }
+
+    pub fn quote_price(&self, i: u32) -> String {
+        self.q(i).map(|q| format_cents(q.price)).unwrap_or_default()
+    }
+
+    pub fn quote_change(&self, i: u32) -> String {
+        self.q(i)
+            .map(|q| format_bp(q.change_bp()))
+            .unwrap_or_default()
+    }
+
+    pub fn quote_dir(&self, i: u32) -> i32 {
+        self.q(i)
+            .map(|q| q.change_bp().signum() as i32)
+            .unwrap_or(0)
+    }
+
+    pub fn quote_version(&self, i: u32) -> u32 {
+        self.q(i).map(|q| q.version).unwrap_or(0)
+    }
+
+    pub fn callout_count(&self) -> u32 {
+        self.book.callouts().len() as u32
+    }
+
+    pub fn callout_id(&self, i: u32) -> f64 {
+        self.c(i).map(|c| c.id as f64).unwrap_or(-1.0)
+    }
+
+    pub fn callout_ts(&self, i: u32) -> f64 {
+        self.c(i).map(|c| c.ts as f64).unwrap_or(0.0)
+    }
+
+    pub fn callout_author(&self, i: u32) -> String {
+        self.c(i).map(|c| c.author.clone()).unwrap_or_default()
+    }
+
+    pub fn callout_long(&self, i: u32) -> bool {
+        self.c(i).is_some_and(|c| c.side == Side::Long)
+    }
+
+    pub fn callout_sym(&self, i: u32) -> String {
+        self.c(i).map(|c| c.sym.clone()).unwrap_or_default()
+    }
+
+    pub fn callout_entry(&self, i: u32) -> String {
+        self.c(i).map(|c| format_cents(c.entry)).unwrap_or_default()
+    }
+
+    pub fn callout_target(&self, i: u32) -> String {
+        self.c(i)
+            .map(|c| format_cents(c.target))
+            .unwrap_or_default()
+    }
+
+    fn q(&self, i: u32) -> Option<&moonrise_data::Quote> {
+        self.book.quotes().get(i as usize)
+    }
+
+    fn c(&self, i: u32) -> Option<&moonrise_data::Callout> {
+        self.book.callouts().get(i as usize)
+    }
+}
+
+impl Default for Feed {
+    fn default() -> Self {
+        Self::new()
+    }
+}

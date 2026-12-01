@@ -1,0 +1,7 @@
+/target
+/apps/web/www/pkg
+/server/bin
+/apps/desktop/gen
+*.exe
+.env
+.env.*
