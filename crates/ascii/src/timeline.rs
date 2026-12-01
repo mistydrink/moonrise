@@ -20,19 +20,19 @@ struct Beat {
 }
 
 const FIRST: Beat = Beat {
-    rise: 2.6,
+    rise: 4.6,
     start: 0.0,
-    title: 0.9,
-    hold: 0.35,
-    dissolve: 0.7,
+    title: 1.4,
+    hold: 0.9,
+    dissolve: 1.1,
 };
 
 const RETURNING: Beat = Beat {
-    rise: 1.0,
-    start: 0.25,
-    title: 0.45,
-    hold: 0.15,
-    dissolve: 0.45,
+    rise: 2.0,
+    start: 0.2,
+    title: 0.8,
+    hold: 0.4,
+    dissolve: 0.7,
 };
 
 pub const MAX_STEP: f32 = 0.05;
@@ -193,7 +193,7 @@ mod tests {
         let at = run_until_ready(&mut tl, |_| (1.0, true));
         assert!(at >= FIRST.rise - DT, "{at}");
         let total = at + FIRST.dissolve;
-        assert!((2.5..=4.0).contains(&total), "{total}");
+        assert!((5.5..=8.0).contains(&total), "{total}");
     }
 
     #[test]
@@ -203,14 +203,14 @@ mod tests {
         let a = run_until_ready(&mut first, |_| (1.0, true)) + FIRST.dissolve;
         let b = run_until_ready(&mut back, |_| (1.0, true)) + RETURNING.dissolve;
         assert!(b < a * 0.6, "{a} {b}");
-        assert!(b <= 1.6, "{b}");
+        assert!(b <= 3.6, "{b}");
     }
 
     #[test]
     fn slow_load_holds_with_title_resolved() {
         let mut tl = Timeline::new(false, false);
         let mut f = Frame::default();
-        for _ in 0..60 * 8 {
+        for _ in 0..60 * 12 {
             f = tl.step(DT, 0.2, false, CLEAR);
         }
         assert_eq!(tl.phase(), Phase::Holding);
@@ -220,7 +220,7 @@ mod tests {
         f = tl.step(DT, 0.2, false, CLEAR);
         assert!(f.time > t0);
         let at = run_until_ready(&mut tl, |_| (1.0, true));
-        assert!(at > 8.0);
+        assert!(at > 12.0);
     }
 
     #[test]

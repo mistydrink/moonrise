@@ -163,6 +163,9 @@ impl Scene {
         let mut lum = 0.012 + 0.05 * v * v + 0.12 * glow_band;
         let mut hue = 0.05 + 0.35 * v * v + 0.15 * glow_band;
         let mut flags = 0;
+        let band = Self::galaxy(l, x, y);
+        lum += band * 0.2 * f.stars;
+        hue += (0.55 - hue) * band;
 
         let dy = y - my;
         let d = (dxm * dxm + dy * dy).sqrt() / l.moon_r;
@@ -181,12 +184,21 @@ impl Scene {
             lum += k;
             hue += (0.62 - hue) * (k * 1.6).min(1.0);
             if let Some((c, r)) = star {
+                let m = Self::meteor(l, x, y, f.time);
+                if m > 0.05 {
+                    return Px {
+                        lum: 0.35 + 0.65 * m,
+                        hue: 1.0,
+                        flags: 0,
+                        glyph: Some(13),
+                    };
+                }
                 let h = hash2(c, r);
-                if h < STAR_P && d > 1.8 && v < 0.88 {
+                if h < STAR_P * (1.0 + 5.0 * band) && d > 1.8 && v < 0.92 {
                     let ph = hash2(r, c) * std::f32::consts::TAU;
                     let sp = 1.2 + 3.0 * hash2(c ^ 0x55, r);
                     let tw = 0.5 + 0.5 * (f.time * sp + ph).sin();
-                    let s = f.stars * (0.3 + 0.55 * tw) * (1.0 - h / STAR_P * 0.4);
+                    let s = f.stars * (0.3 + 0.55 * tw) * (1.0 - hash2(c ^ 0x33, r) * 0.4);
                     if s > lum {
                         let g = if s > 0.7 {
                             6
@@ -213,6 +225,41 @@ impl Scene {
         }
     }
 
+    fn galaxy(l: &Layout, x: f32, y: f32) -> f32 {
+        let (ay, dx, dy) = (l.horizon * 0.02, l.w, l.horizon * 0.9);
+        let len = (dx * dx + dy * dy).sqrt();
+        let (nx, ny) = (dx / len, dy / len);
+        let (px, py) = (x, y - ay);
+        let along = px * nx + py * ny;
+        let perp = -px * ny + py * nx;
+        let width = 0.06 + 0.035 * noise1(along * 3.0 + 1.0);
+        let core = (-(perp / width).powi(2)).exp();
+        let dust = smoothstep(0.4, 0.75, noise2(along * 7.0, perp * 22.0));
+        let clump = 0.5 + 0.5 * noise2(along * 14.0 + 3.0, perp * 30.0);
+        core * clump * (1.0 - 0.75 * dust * core)
+    }
+
+    fn meteor(l: &Layout, x: f32, y: f32, t: f32) -> f32 {
+        let k = (t - 2.2) / 0.75;
+        if !(0.0..=1.0).contains(&k) {
+            return 0.0;
+        }
+        let (sx, sy) = (l.w * 0.62, l.horizon * 0.28);
+        let (ex, ey) = (l.w * 0.94, l.horizon * 0.62);
+        let (dx, dy) = (ex - sx, ey - sy);
+        let len = (dx * dx + dy * dy).sqrt();
+        let (nx, ny) = (dx / len, dy / len);
+        let (px, py) = (x - (sx + dx * k), y - (sy + dy * k));
+        let along = px * nx + py * ny;
+        let perp = (-px * ny + py * nx).abs();
+        let tail = 0.05 + 0.12 * k.min(0.5);
+        if along > 0.004 || along < -tail || perp > 0.007 {
+            return 0.0;
+        }
+        let fade = (1.0 - k).min(k * 5.0).min(1.0);
+        (1.0 + along / tail) * (1.0 - perp / 0.007) * fade
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn water(&self, l: &Layout, c: u32, r: u32, x: f32, y: f32, f: &Frame, my: f32) -> Px {
         let t = f.time;
@@ -232,7 +279,7 @@ impl Scene {
         let glitter = smoothstep(0.5, 0.95, crest) * (0.55 + 0.45 * noise1(x * 40.0 + t * 3.0));
         let streak = (-sx * sx).exp() * up * glitter * (0.95 - 0.35 * depth);
         let mut flags = 0;
-        let mut hue = s.hue + (0.9 - s.hue) * 0.5;
+        let mut hue = s.hue + (0.6 - s.hue) * 0.5;
         if streak > lum {
             lum = streak;
             hue = 0.93;
@@ -280,7 +327,7 @@ impl Scene {
             let g = if hash2(c, r ^ 0x77) < 0.5 { 8 } else { 9 };
             Some(Px {
                 lum: 0.88 + sheen,
-                hue: 0.52 + 0.46 * across,
+                hue: 0.8 + 0.2 * across,
                 flags: FLAG_TITLE,
                 glyph: Some(g),
             })
