@@ -3,6 +3,7 @@ use std::collections::VecDeque;
 pub const MAX_LINE: usize = 256;
 pub const MAX_QUOTES: usize = 64;
 pub const MAX_CALLOUTS: usize = 50;
+pub const HISTORY_CAP: usize = 600;
 const MAX_CENTS: i64 = 100_000_000_000;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -11,9 +12,48 @@ pub struct Quote {
     pub price: i64,
     pub open: i64,
     pub version: u32,
+    history: VecDeque<i64>,
 }
 
 impl Quote {
+    pub fn history(&self) -> &VecDeque<i64> {
+        &self.history
+    }
+
+    fn push(&mut self, price: i64) {
+        if self.history.len() == HISTORY_CAP {
+            self.history.pop_front();
+        }
+        self.history.push_back(price);
+    }
+
+    pub fn seed_history(&mut self, seed: u64, n: usize) {
+        let n = n.min(HISTORY_CAP);
+        let mut walk = Vec::with_capacity(n);
+        let mut p = self.price;
+        let mut x = seed
+            ^ (self
+                .sym
+                .bytes()
+                .fold(0u64, |a, b| a.wrapping_mul(31).wrapping_add(b as u64)));
+        for _ in 0..n {
+            walk.push(p);
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            let r = (x % 2001) as i64 - 1000;
+            let step = p * r / 400_000;
+            p = (p - step).max(1);
+        }
+        walk.reverse();
+        let old = std::mem::take(&mut self.history);
+        self.history = walk.into();
+        self.history.extend(old);
+        while self.history.len() > HISTORY_CAP {
+            self.history.pop_front();
+        }
+    }
+
     pub fn change_bp(&self) -> i64 {
         if self.open <= 0 {
             return 0;
@@ -169,13 +209,17 @@ impl Book {
                     q.price = price;
                     q.open = open;
                     q.version = q.version.wrapping_add(1);
+                    q.push(price);
                 } else if self.quotes.len() < MAX_QUOTES {
-                    self.quotes.push(Quote {
+                    let mut q = Quote {
                         sym,
                         price,
                         open,
                         version: 1,
-                    });
+                        history: VecDeque::new(),
+                    };
+                    q.push(price);
+                    self.quotes.push(q);
                 } else {
                     return 0;
                 }
@@ -194,6 +238,12 @@ impl Book {
                 self.callouts.truncate(MAX_CALLOUTS);
                 CHANGED_CALLOUTS
             }
+        }
+    }
+
+    pub fn seed_history(&mut self, seed: u64) {
+        for q in &mut self.quotes {
+            q.seed_history(seed, HISTORY_CAP);
         }
     }
 
@@ -290,5 +340,36 @@ mod tests {
         assert_eq!(format_bp(526), "+5.26%");
         assert_eq!(format_bp(-4), "-0.04%");
         assert_eq!(format_bp(0), "0.00%");
+    }
+
+    #[test]
+    fn history_pushes_on_change_and_is_capped() {
+        let mut b = Book::new();
+        b.apply("t AAPL 1000 1000");
+        b.apply("t AAPL 1000 1000");
+        b.apply("t AAPL 1010 1000");
+        assert_eq!(b.quotes()[0].history().len(), 2);
+        for i in 0..1000 {
+            b.apply(&format!("t AAPL {} 1000", 2000 + i));
+        }
+        let h = b.quotes()[0].history();
+        assert_eq!(h.len(), HISTORY_CAP);
+        assert_eq!(*h.back().unwrap(), 2999);
+    }
+
+    #[test]
+    fn seed_history_ends_at_price_and_is_deterministic() {
+        let mut a = Book::new();
+        a.apply("t NVDA 12000 11900");
+        let mut b = Book::new();
+        b.apply("t NVDA 12000 11900");
+        a.seed_history(9);
+        b.seed_history(9);
+        let h = a.quotes()[0].history();
+        assert_eq!(h.len(), HISTORY_CAP);
+        assert_eq!(*h.back().unwrap(), 12000);
+        assert_eq!(h, b.quotes()[0].history());
+        assert!(h.iter().all(|&v| v > 0));
+        assert!(h.iter().any(|&v| v != 12000));
     }
 }
