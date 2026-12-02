@@ -83,7 +83,8 @@ impl Scene {
         let horizon = 0.62;
 
         let word = font::word_width() as f32;
-        let sx = ((cols * 0.62 / word).floor() as i32).max(1);
+        let by_h = rows * 0.15 / (font::H as f32 * aspect);
+        let sx = ((cols * 0.62 / word).min(by_h).floor() as i32).max(1);
         let sy = ((sx as f32 * aspect).round() as i32).max(1);
         let title_w = font::word_width() as i32 * sx;
         let title_h = font::H as i32 * sy;
