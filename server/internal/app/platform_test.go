@@ -47,3 +47,13 @@ func TestKillSwitchNeedsTypedRelease(t *testing.T) {
 		t.Fatalf("huge body: %d", res.StatusCode)
 	}
 }
+
+func TestCandlesNeverSendNullLists(t *testing.T) {
+	_, srv, _ := setup(t)
+	ck := sessionCookie(do(t, "POST", srv.URL+"/api/session", `{"code":"moon-code"}`, nil))
+	for _, s := range []string{"MNQ", "NQ", "ES", "YM", "RTY"} {
+		if body := readAll(t, do(t, "GET", srv.URL+"/api/v1/candles/"+s, "", ck)); strings.Contains(body, "null") {
+			t.Fatalf("%s has a null list", s)
+		}
+	}
+}

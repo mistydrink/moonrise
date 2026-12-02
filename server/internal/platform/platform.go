@@ -410,7 +410,7 @@ func (s *Store) Candles(sym string) (Candles, bool) {
 	ohlc := make([]float64, 0, n*4)
 	ema := make([]float64, n)
 	k := 2.0 / 21
-	var setups []int
+	setups := []int{}
 	for i := range c {
 		open := c[i]
 		if i > 0 {
