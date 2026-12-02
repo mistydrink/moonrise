@@ -119,13 +119,15 @@ function overview(state) {
   const o = state.data.overview;
   const v = el('div', 'view grid-ov');
   const hero = panel('', 'hero');
-  const net = el('div', 'big accent', usd(o.backtest.net, true));
-  hero.append(
-    el('div', 'kick', `${o.strategy} · 2y backtest · MNQ 1h`),
-    net,
-    el('div', 'stats'),
-  );
-  hero.lastChild.append(
+  const net = el('div', 'big', usd(o.backtest.net, true));
+  const hl = el('div', 'hl');
+  const ring = el('div', 'ring');
+  const rin = el('div');
+  rin.append(el('div', 'rv', `${o.forward.closed}/${o.forward.target}`), el('div', 'ss', 'forward'));
+  ring.append(rin);
+  hl.append(el('div', 'kick', `${o.strategy} · 2y backtest · MNQ 1h`), net, el('div', 'stats'));
+  hero.append(hl, ring);
+  hl.lastChild.append(
     stat('Win', pct(o.backtest.winRate), '', `n=${o.backtest.n}`),
     stat('PF', num(o.backtest.pf)),
     stat('Avg', signed(o.backtest.avgR, 2, 'R')),
@@ -319,7 +321,7 @@ async function charts(state, sub) {
     head.replaceChildren(el('span', 'csym', sym), el('span', 'cpx', num(last)), el('span', `cchg ${dir(last - first)}`, signed(((last - first) / first) * 100, 2, '%')), el('span', 'ss', `${d.frame} · ${n} bars · ${d.setups.length} setups`));
     holder.replaceChildren(
       chartBox(Math.max(320, Math.min(520, innerHeight - 260)), (c, w, h, dpr, hv) => {
-        const s = split(draw_candles(c, d.ohlc, d.ema, Uint32Array.from(d.setups), w, h, dpr, hv, tok('--up'), tok('--down'), tok('--accent'), tok('--line'), tok('--muted'), font()));
+        const s = split(draw_candles(c, d.ohlc, d.ema, Uint32Array.from(d.setups), w, h, dpr, hv, tok('--cup'), tok('--cdown'), tok('--soft'), tok('--line'), tok('--muted'), font()));
         return s && { text: `O ${s[1]}  H ${s[2]}  L ${s[3]}  C ${s[4]}` };
       }),
     );
