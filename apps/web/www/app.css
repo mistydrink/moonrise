@@ -13,23 +13,23 @@
 
 :root {
   --bg: #000;
-  --card: #03060c;
-  --card2: #050a16;
-  --edge: rgba(255, 255, 255, 0.08);
-  --edge2: rgba(255, 255, 255, 0.14);
-  --text: #f2f4f8;
-  --soft: #a7adb8;
-  --muted: #6b7280;
-  --faint: #3b414c;
-  --accent: #2f7bff;
-  --accent-text: #5b95ff;
-  --glow: rgba(0, 72, 255, 0.22);
-  --line: rgba(255, 255, 255, 0.07);
-  --area: rgba(47, 123, 255, 0.10);
-  --up: #63d2ee;
-  --down: #ff6b81;
-  --cup: #63d2ee;
-  --cdown: #2f5bd8;
+  --card: #07030d;
+  --card2: #0c0516;
+  --edge: rgba(214, 170, 255, 0.09);
+  --edge2: rgba(214, 170, 255, 0.16);
+  --text: #f4f0fa;
+  --soft: #b3a8c4;
+  --muted: #776b8a;
+  --faint: #3d3449;
+  --accent: #33f5ff;
+  --accent-text: #6ff8ff;
+  --glow: rgba(250, 26, 184, 0.20);
+  --line: rgba(214, 170, 255, 0.07);
+  --area: rgba(51, 245, 255, 0.10);
+  --up: #33f5ff;
+  --down: #ff3dbb;
+  --cup: #33f5ff;
+  --cdown: #8a2be2;
   --mono: MoonMono, ui-monospace, monospace;
   --sans: MoonSans, ui-sans-serif, system-ui, sans-serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -179,7 +179,7 @@ html, body {
   padding: 56px 64px;
   border-radius: 24px;
   background:
-    radial-gradient(120% 80% at 50% 120%, rgba(0, 72, 255, 0.28), transparent 60%),
+    radial-gradient(120% 80% at 50% 120%, rgba(138, 43, 226, 0.30), transparent 60%),
     #000;
 }
 .hl { display: grid; gap: 18px; align-content: center; }
@@ -224,7 +224,7 @@ html, body {
   box-shadow:
     inset 10px 9px 10px -8px rgba(255, 255, 255, 0.95),
     inset 16px 14px 34px -16px rgba(140, 180, 255, 0.7),
-    inset -3px -3px 18px -10px rgba(47, 100, 255, 0.45),
+    inset -3px -3px 18px -10px rgba(250, 26, 184, 0.40),
     0 0 70px -24px rgba(40, 100, 255, 0.45);
   animation: drift 14s ease-in-out infinite alternate;
 }
@@ -350,7 +350,7 @@ input[aria-invalid="true"] { border-color: var(--down); }
 .bb { overflow: hidden; white-space: nowrap; }
 .bv { text-align: right; }
 
-.champ { border-color: rgba(47, 123, 255, 0.4); box-shadow: 0 0 60px -20px var(--glow); }
+.champ { border-color: rgba(51, 245, 255, 0.4); box-shadow: 0 0 60px -20px var(--glow); }
 
 .login { min-height: 70vh; place-content: center; justify-items: center; }
 .login .big { letter-spacing: 0.3em; font-size: 22px; }
