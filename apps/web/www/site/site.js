@@ -2,6 +2,7 @@ import init, { Backdrop, Feed, Intro, draw_series } from '../pkg/moonrise_intro_
 
 const doc = document.documentElement;
 const draft = doc.dataset.draft;
+const demo = doc.dataset.mode === 'demo';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const dpr = () => Math.min(devicePixelRatio || 1, 2);
 const $ = (s, r = document) => r.querySelector(s);
@@ -98,17 +99,24 @@ function countUp(node, to, f) {
   requestAnimationFrame(step);
 }
 
+async function json(url) {
+  try {
+    const r = await fetch(url, { cache: 'no-store' });
+    return r.ok ? await r.json() : null;
+  } catch {
+    return null;
+  }
+}
+
 async function figures() {
   const nodes = $$('[data-fig]');
   if (!nodes.length) return;
-  let d;
-  try {
-    const r = await fetch('/api/public/figures', { cache: 'no-store' });
-    if (!r.ok) throw new Error();
-    d = await r.json();
-  } catch {
-    return;
+  let d = demo ? null : await json('/api/public/figures');
+  if (!d) {
+    const o = await json('./data/overview.json');
+    if (o) d = { backtest: o.backtest, maxDdR: o.maxDdR, equity: o.equity, forwardClosed: o.forward.closed, forwardTarget: o.forward.target };
   }
+  if (!d) return;
   const vals = {
     win: [d.backtest.winRate, fmt.pct],
     pf: [d.backtest.pf, fmt.pf],
@@ -194,14 +202,6 @@ function market() {
     $('[data-k=conf]', card).textContent = `${conf}%`;
     card.style.setProperty('--c', String(conf / 100));
   };
-  fetch('/api/snapshot', { cache: 'no-store' })
-    .then((r) => (r.ok ? r.text() : ''))
-    .then((t) => {
-      feed.apply(t);
-      feed.seed_history(Date.now() % 100000);
-      queue();
-    })
-    .catch(() => {});
   let back = 800;
   const open = () => {
     const ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/api/stream');
@@ -211,7 +211,40 @@ function market() {
     };
     ws.onclose = () => setTimeout(open, (back = Math.min(back * 2, 15000)));
   };
-  open();
+  const simulate = (text) => {
+    const sim = text
+      .split(String.fromCharCode(10))
+      .map((l) => l.trim().split(' '))
+      .filter((f) => f[0] === 't')
+      .map((f) => ({ sym: f[1], price: +f[2], open: +f[3] }));
+    feed.apply(sim.map((q) => `t ${q.sym} ${q.price} ${q.open}`).join(String.fromCharCode(10)));
+    setInterval(() => {
+      let out = '';
+      for (let n = 1 + Math.floor(Math.random() * 3); n > 0; n--) {
+        const q = sim[Math.floor(Math.random() * sim.length)];
+        const move = Math.round(q.price * (Math.random() - 0.5) * 0.003) || 1;
+        if (q.price + move > 1) q.price += move;
+        out += `t ${q.sym} ${q.price} ${q.open}${String.fromCharCode(10)}`;
+      }
+      if (feed.apply(out)) queue();
+    }, 400);
+  };
+  (async () => {
+    const live = demo ? null : await fetch('/api/snapshot', { cache: 'no-store' }).catch(() => null);
+    const type = live?.headers.get('content-type') || '';
+    if (live?.ok && type.startsWith('text/plain')) {
+      feed.apply(await live.text());
+      feed.seed_history(Date.now() % 100000);
+      queue();
+      open();
+      return;
+    }
+    const sample = await fetch('./demo.txt', { cache: 'no-store' }).catch(() => null);
+    if (!sample?.ok) return;
+    simulate(await sample.text());
+    feed.seed_history(Date.now() % 100000);
+    queue();
+  })();
   new ResizeObserver(queue).observe($('.quotes'));
 }
 
