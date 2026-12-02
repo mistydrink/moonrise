@@ -61,7 +61,7 @@ void main() {
   col *= mix(1.0, flute, mask);
   col += vec3(0.05, 0.07, 0.16) * exp(-f * 30.0) * mask;
   col *= 1.0 - 0.45 * pow(length(uv - vec2(0.55, 0.45)) * 1.15, 2.2);
-  col += (hash(gl_FragCoord.xy + fract(u_time * 7.0) * 91.0) - 0.5) * 0.04;
+  col += (hash(floor(gl_FragCoord.xy)) - 0.5) * 0.006;
   o = vec4(max(col, 0.0), 1.0);
 }
 "#;
