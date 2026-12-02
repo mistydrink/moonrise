@@ -414,3 +414,18 @@ pub fn draw_candles(
         &palette(line, "", grid, text, font),
     )
 }
+
+#[wasm_bindgen]
+pub fn pack_layout(spans: Vec<u8>, cols: u8) -> Vec<u16> {
+    let spans: Vec<moonrise_grid::Span> = spans
+        .chunks_exact(2)
+        .map(|c| moonrise_grid::Span { w: c[0], h: c[1] })
+        .collect();
+    let (cells, rows) = moonrise_grid::pack(&spans, cols);
+    let mut out = Vec::with_capacity(cells.len() * 4 + 1);
+    for c in cells {
+        out.extend_from_slice(&[c.x as u16, c.y, c.w as u16, c.h as u16]);
+    }
+    out.push(rows);
+    out
+}

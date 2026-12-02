@@ -1865,6 +1865,7 @@ dependencies = [
  "moonrise-ascii",
  "moonrise-chart",
  "moonrise-data",
+ "moonrise-grid",
  "wasm-bindgen",
  "web-sys",
 ]
