@@ -8,6 +8,7 @@ import (
 
 	"moonrise/server/internal/auth"
 	"moonrise/server/internal/callouts"
+	"moonrise/server/internal/invites"
 	"moonrise/server/internal/market"
 	"moonrise/server/internal/platform"
 	"moonrise/server/internal/stream"
@@ -51,6 +52,7 @@ func New(cfg Config) *App {
 	mux.HandleFunc("POST /api/callouts", a.postCallout)
 	a.Platform.Register(mux)
 	platform.NewLayoutStore().Register(mux)
+	mux.Handle("POST /api/invites", invites.New(nil))
 	mux.Handle("GET /api/stream", a.Hub)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
 	if cfg.WebDir != "" {
