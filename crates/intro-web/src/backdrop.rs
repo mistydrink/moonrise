@@ -1,7 +1,9 @@
 use crate::gl::{err, shader, VERT};
 use wasm_bindgen::prelude::*;
 use wasm_bindgen::JsCast;
-use web_sys::{HtmlCanvasElement, WebGl2RenderingContext as Gl, WebGlProgram, WebGlUniformLocation};
+use web_sys::{
+    HtmlCanvasElement, WebGl2RenderingContext as Gl, WebGlProgram, WebGlUniformLocation,
+};
 
 const FRAG: &str = r#"#version 300 es
 precision highp float;
@@ -122,7 +124,11 @@ impl Backdrop {
     }
 
     pub fn resize(&mut self, css_w: f32, css_h: f32, scale: f32) {
-        let s = if scale.is_finite() { scale.clamp(0.25, 1.5) } else { 0.6 };
+        let s = if scale.is_finite() {
+            scale.clamp(0.25, 1.5)
+        } else {
+            0.6
+        };
         let w = (css_w.max(1.0) * s).round().min(2400.0) as u32;
         let h = (css_h.max(1.0) * s).round().min(1600.0) as u32;
         if w == self.w && h == self.h {
@@ -137,12 +143,14 @@ impl Backdrop {
     }
 
     pub fn set_reeds(&self, amount: f32) {
-        self.gl.uniform1f(self.reeds.as_ref(), amount.clamp(0.0, 1.0));
+        self.gl
+            .uniform1f(self.reeds.as_ref(), amount.clamp(0.0, 1.0));
     }
 
     pub fn draw(&self, time: f32, scroll: f32) {
         self.gl.uniform1f(self.time.as_ref(), time);
-        self.gl.uniform1f(self.scroll.as_ref(), scroll.clamp(0.0, 1.0));
+        self.gl
+            .uniform1f(self.scroll.as_ref(), scroll.clamp(0.0, 1.0));
         self.gl.draw_arrays(Gl::TRIANGLES, 0, 3);
     }
 
