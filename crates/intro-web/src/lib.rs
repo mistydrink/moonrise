@@ -418,7 +418,9 @@ pub fn draw_candles(
 #[wasm_bindgen]
 pub fn pack_layout(spans: Vec<u8>, cols: u8) -> Vec<u16> {
     let spans: Vec<moonrise_grid::Span> = spans
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|c| moonrise_grid::Span { w: c[0], h: c[1] })
         .collect();
     let (cells, rows) = moonrise_grid::pack(&spans, cols);
