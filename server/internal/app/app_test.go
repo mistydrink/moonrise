@@ -22,7 +22,7 @@ func setup(t *testing.T) (*App, *httptest.Server, *clock) {
 	c := &clock{t: time.Unix(1_800_000_000, 0)}
 	a := New(Config{
 		Seed: 1,
-		Auth: auth.Config{Invites: map[string]string{auth.HashCode("moon-code"): "ren"}, TTL: time.Hour, Now: c.now},
+		Auth: auth.Config{Invites: map[string]string{auth.HashCode("moon-code"): "ren", auth.HashCode("sun-code"): "kai"}, TTL: time.Hour, Now: c.now},
 		Tick: 10 * time.Millisecond,
 	})
 	srv := httptest.NewServer(a)
