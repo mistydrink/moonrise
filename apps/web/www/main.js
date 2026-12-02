@@ -158,7 +158,7 @@ if (demo) {
 
 function runTask(t) {
   t.status = 'running';
-  timeout(t.run(), t.ms).then(
+  return timeout(t.run(), t.ms).then(
     () => { t.status = 'done'; },
     () => {
       t.status = 'failed';
@@ -255,15 +255,18 @@ async function start() {
   if (tauri) state.api = await tauri.invoke('api_base').catch(() => '');
   await init();
   state.feed = new Feed();
-  await timeout(document.fonts.load('16px MoonMono'), 2500).catch(() => {});
-  try {
-    intro = new Intro(canvas, FONT, returning, reduced);
-    intro.resize(innerWidth, innerHeight, devicePixelRatio || 1);
-    watcher.observe(document.documentElement);
-  } catch {
-    intro = null;
+  await runTask(tasks[1]);
+  if (state.session) {
+    await timeout(document.fonts.load('16px MoonMono'), 2500).catch(() => {});
+    try {
+      intro = new Intro(canvas, FONT, returning, reduced);
+      intro.resize(innerWidth, innerHeight, devicePixelRatio || 1);
+      watcher.observe(document.documentElement);
+    } catch {
+      intro = null;
+    }
   }
-  tasks.forEach(runTask);
+  tasks.filter((t) => t.status === 'idle').forEach(runTask);
   requestAnimationFrame(loop);
 }
 
