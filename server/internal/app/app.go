@@ -50,6 +50,7 @@ func New(cfg Config) *App {
 	mux.HandleFunc("GET /api/snapshot", a.snapshot)
 	mux.HandleFunc("POST /api/callouts", a.postCallout)
 	a.Platform.Register(mux)
+	platform.NewLayoutStore().Register(mux)
 	mux.Handle("GET /api/stream", a.Hub)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
 	if cfg.WebDir != "" {
