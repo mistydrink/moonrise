@@ -20,19 +20,19 @@ struct Beat {
 }
 
 const FIRST: Beat = Beat {
-    rise: 4.6,
+    rise: 2.3,
     start: 0.0,
-    title: 1.4,
-    hold: 0.9,
-    dissolve: 1.1,
+    title: 0.8,
+    hold: 0.45,
+    dissolve: 0.6,
 };
 
 const RETURNING: Beat = Beat {
-    rise: 2.0,
-    start: 0.2,
-    title: 0.8,
-    hold: 0.4,
-    dissolve: 0.7,
+    rise: 1.1,
+    start: 0.25,
+    title: 0.45,
+    hold: 0.2,
+    dissolve: 0.45,
 };
 
 pub const MAX_STEP: f32 = 0.05;
@@ -163,7 +163,7 @@ impl Timeline {
             time: self.t,
             rise: self.rise,
             title: self.title,
-            stars: (self.t / 1.2).min(1.0),
+            stars: (self.t / 0.8).min(1.0),
             dissolve: self.dissolve,
         }
     }
@@ -193,7 +193,7 @@ mod tests {
         let at = run_until_ready(&mut tl, |_| (1.0, true));
         assert!(at >= FIRST.rise - DT, "{at}");
         let total = at + FIRST.dissolve;
-        assert!((5.5..=8.0).contains(&total), "{total}");
+        assert!((2.5..=4.0).contains(&total), "{total}");
     }
 
     #[test]
@@ -203,7 +203,7 @@ mod tests {
         let a = run_until_ready(&mut first, |_| (1.0, true)) + FIRST.dissolve;
         let b = run_until_ready(&mut back, |_| (1.0, true)) + RETURNING.dissolve;
         assert!(b < a * 0.6, "{a} {b}");
-        assert!(b <= 3.6, "{b}");
+        assert!(b <= 2.0, "{b}");
     }
 
     #[test]
