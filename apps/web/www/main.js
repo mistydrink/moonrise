@@ -188,9 +188,15 @@ function progress() {
   return [done / tasks.length, done === tasks.length];
 }
 
+let pending = 0;
 function resize() {
-  intro?.resize(innerWidth, innerHeight, devicePixelRatio || 1);
+  if (pending) return;
+  pending = requestAnimationFrame(() => {
+    pending = 0;
+    intro?.resize(innerWidth, innerHeight, devicePixelRatio || 1);
+  });
 }
+const watcher = new ResizeObserver(resize);
 
 const painted = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 
@@ -219,7 +225,8 @@ function finish() {
     intro.free();
     intro = null;
   }
-  removeEventListener('resize', resize);
+  watcher.disconnect();
+  cancelAnimationFrame(pending);
   canvas.remove();
   retry.remove();
   root.focus({ preventScroll: true });
@@ -251,8 +258,8 @@ async function start() {
   await timeout(document.fonts.load('16px MoonMono'), 2500).catch(() => {});
   try {
     intro = new Intro(canvas, FONT, returning, reduced);
-    resize();
-    addEventListener('resize', resize);
+    intro.resize(innerWidth, innerHeight, devicePixelRatio || 1);
+    watcher.observe(document.documentElement);
   } catch {
     intro = null;
   }
