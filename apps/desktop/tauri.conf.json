@@ -11,6 +11,7 @@
     "windows": [
       {
         "label": "main",
+        "url": "app.html",
         "title": "Moonrise",
         "width": 1280,
         "height": 800,
