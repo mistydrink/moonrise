@@ -5,7 +5,7 @@ use web_sys::{
     WebGlShader, WebGlTexture, WebGlUniformLocation,
 };
 
-const VERT: &str = r#"#version 300 es
+pub(crate) const VERT: &str = r#"#version 300 es
 void main() {
   vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
   gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
@@ -94,11 +94,11 @@ pub struct Gpu {
     atlas_ready: bool,
 }
 
-fn err(msg: &str) -> JsValue {
+pub(crate) fn err(msg: &str) -> JsValue {
     JsValue::from_str(msg)
 }
 
-fn shader(gl: &Gl, kind: u32, src: &str) -> Result<WebGlShader, JsValue> {
+pub(crate) fn shader(gl: &Gl, kind: u32, src: &str) -> Result<WebGlShader, JsValue> {
     let s = gl.create_shader(kind).ok_or_else(|| err("shader"))?;
     gl.shader_source(&s, src);
     gl.compile_shader(&s);
