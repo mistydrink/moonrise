@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" data-draft="b">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Moonrise</title>
+<meta name="description" content="A trading agent for the overnight futures session.">
+<link rel="icon" href="data:,">
+<script src="./head.js"></script>
+<link rel="preload" href="../fonts/ui.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/moon.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="../pkg/moonrise_intro_web.js">
+<link rel="stylesheet" href="./site.css">
+<script type="module" src="./site.js"></script>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<nav class="cap" aria-label="Main">
+  <a class="word" href="#top">Moonrise</a>
+  <div class="caps">
+    <a href="#record">Record</a>
+    <a href="#agent">Agent</a>
+    <a href="#night">Night</a>
+    <a class="go" href="#access">Get an invite</a>
+  </div>
+</nav>
+<main id="top">
+  <section class="ascii-hero" style="padding:0">
+    <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Moonrise, a trading agent for the overnight session</h1>
+    <canvas id="intro" aria-hidden="true"></canvas>
+    <p class="lede">A trading agent for the overnight session. It watches five index futures while you sleep and calls only the setups it trusts.</p>
+  </section>
+
+  <section class="numbers" id="record">
+    <div><span class="n" data-fig="win">&nbsp;</span><p>of <span data-fig="n">96</span> backtest trades closed in profit</p></div>
+    <div><span class="n" data-fig="pf">&nbsp;</span><p>profit factor over two years of hourly MNQ</p></div>
+    <div><span class="n" data-fig="dd">&nbsp;</span><p>deepest drawdown, in units of risk</p></div>
+    <div><span class="n" data-fig="net">&nbsp;</span><p>net on one MNQ contract</p></div>
+  </section>
+
+  <section class="desk" id="agent">
+    <div class="glass desk-in">
+      <div class="desk-head">
+        <h2>The tape it reads, live.</h2>
+        <div class="call" style="padding:0;background:none;border:0">
+          <div class="call-top"><b data-k="sym">&nbsp;</b><span data-k="side">&nbsp;</span><span data-k="conf" style="margin-left:auto;color:var(--steel)">&nbsp;</span></div>
+          <dl>
+            <div><dt>Entry</dt><dd data-k="entry">&nbsp;</dd></div>
+            <div><dt>Stop</dt><dd data-k="stop">&nbsp;</dd></div>
+            <div><dt>Target</dt><dd data-k="target">&nbsp;</dd></div>
+          </dl>
+          <div class="conf"><i></i></div>
+        </div>
+      </div>
+      <div class="quotes">
+        <div class="q" data-sym="MNQ"><span class="s">MNQ</span><canvas aria-hidden="true"></canvas><span class="p">&nbsp;</span><span class="c">&nbsp;</span></div>
+        <div class="q" data-sym="NQ"><span class="s">NQ</span><canvas aria-hidden="true"></canvas><span class="p">&nbsp;</span><span class="c">&nbsp;</span></div>
+        <div class="q" data-sym="ES"><span class="s">ES</span><canvas aria-hidden="true"></canvas><span class="p">&nbsp;</span><span class="c">&nbsp;</span></div>
+        <div class="q" data-sym="YM"><span class="s">YM</span><canvas aria-hidden="true"></canvas><span class="p">&nbsp;</span><span class="c">&nbsp;</span></div>
+        <div class="q" data-sym="RTY"><span class="s">RTY</span><canvas aria-hidden="true"></canvas><span class="p">&nbsp;</span><span class="c">&nbsp;</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="night" id="night">
+    <h2>One night with the agent.</h2>
+    <div class="track">
+      <article class="glass hour"><time>18:00</time><p>Globex opens. It loads the day's levels and starts reading.</p></article>
+      <article class="glass hour"><time>20:00</time><p>Asia trades thin. Most setups fail its filter, so it stays flat.</p></article>
+      <article class="glass hour"><time>02:00</time><p>London opens and volume comes back.</p></article>
+      <article class="glass hour"><time>03:00</time><p>Its entry window. A call goes out with entry, stop, target and confidence.</p></article>
+      <article class="glass hour"><time>08:30</time><p>US data hits. Open trades ride their stops. Nothing new opens.</p></article>
+      <article class="glass hour"><time>09:30</time><p>Cash open. You wake up to the call and how it played out.</p></article>
+    </div>
+  </section>
+
+  <section class="numbers" id="risk" style="grid-template-columns:minmax(0,1fr)">
+    <div style="gap:24px"><span class="n"><span data-fig="paper">0</span>/<span data-fig="target">30</span></span><div class="bar" data-gate><i></i></div><p style="max-width:40ch">paper trades closed. Live trading stays off until all 30 clear inside the rules.</p></div>
+  </section>
+
+  <section class="access" id="access">
+    <h2>Moonrise is invite-only while the model finishes training.</h2>
+    <form class="form" novalidate>
+      <input type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@domain.com" aria-label="Email" required maxlength="254">
+      <button class="btn" type="submit">Get an invite</button>
+    </form>
+    <p class="note" aria-live="polite"></p>
+  </section>
+</main>
+<footer>
+  <div class="foot-links"><a href="#record">Record</a><a href="#agent">Agent</a><a href="#night">Night</a><a href="/">Open the app</a></div>
+  <div class="giant" aria-hidden="true">Moonrise</div>
+</footer>
+</body>
+</html>
