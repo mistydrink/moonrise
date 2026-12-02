@@ -1,9 +1,10 @@
 # Next session
 
 ## Direction from mist
-- Neon on black, taken from the intro: deep purple, magenta and cyan glow. Cyan is the one accent and the brightest thing on screen. Tokens live in `apps/web/www/app.css`, the shader palette in `crates/intro-web/src/gl.rs`.
-- Intro is a moon rising over a river with a rippling reflection. No galaxy band or meteor. First visit about 3s, returning about 1.6s (`crates/ascii/src/timeline.rs`). DPR capped at 1.5.
-- The dashboard and landing site are not restyled yet beyond the color tokens; that is deliverable 4.
+- Theme: white and dark blue, 90/10. 90% deep night-blue space, 10% white starlight (moon, title, focus price, active state). All colors live in CSS tokens in `apps/web/www/app.css` and the shader palette in `crates/intro-web/src/gl.rs`, so a flip to 90% white is one place each.
+- Astral/galaxy theme, consistent with mist's portfolio (black hole, Big Bang, orbit). The intro has a Milky Way band, a denser star field and a shooting star; carry stars and orbit motifs into the app.
+- The intro was too short. First visit is now about 6.6s and returning about 3s (`crates/ascii/src/timeline.rs`).
+- Wants a workable demo site, not a thin shell.
 
 ## Done
 - Intro palette moved to navy, blue and white; galaxy band, meteor and longer beat added.
