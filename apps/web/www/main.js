@@ -108,7 +108,7 @@ function demoStream() {
 }
 
 const tasks = [
-  { ms: 3000, run: () => document.fonts.load(`16px MoonMono`) },
+  { ms: 3000, run: () => Promise.all([document.fonts.load(`16px MoonMono`), document.fonts.load(`16px MoonSans`)]) },
   {
     ms: 4000,
     run: async () => {
