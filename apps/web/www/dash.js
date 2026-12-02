@@ -33,6 +33,64 @@ const ago = (ts) => {
 const day = (ts) => new Date(ts * 1000).toISOString().slice(0, 10);
 
 let css;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SPRING = 'linear(0, 0.0447, 0.1574, 0.3078, 0.4697, 0.6221, 0.7531, 0.8576, 0.9346, 0.9862, 1.0164, 1.0303, 1.0328, 1.0287, 1.0213, 1.0133, 1.0063, 1.0011, 0.998, 0.9965, 0.9962, 0.9967, 0.9976, 1)';
+
+function pill(bar, sel) {
+  const p = el('span', 'pill');
+  p.setAttribute('aria-hidden', 'true');
+  bar.prepend(p);
+  let placed = false;
+  const place = () => {
+    const a = bar.querySelector(sel);
+    if (!a || !a.offsetWidth) {
+      p.style.opacity = '0';
+      return;
+    }
+    if (!placed) p.style.transition = 'none';
+    p.style.opacity = '1';
+    p.style.width = `${a.offsetWidth}px`;
+    p.style.transform = `translateX(${a.offsetLeft}px)`;
+    if (!placed) {
+      placed = true;
+      p.getBoundingClientRect();
+      p.style.transition = '';
+    }
+    if (bar.scrollWidth > bar.clientWidth) a.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+  };
+  new ResizeObserver(place).observe(bar);
+  bar.sync = place;
+  return place;
+}
+
+function countTo(node, to, fmt, ms = 900) {
+  if (reduce) {
+    node.textContent = fmt(to);
+    return;
+  }
+  const t0 = performance.now();
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / ms);
+    node.textContent = fmt(Math.round(to * (1 - Math.pow(1 - k, 4))));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  node.textContent = fmt(0);
+  requestAnimationFrame(step);
+}
+
+function enter(view) {
+  if (reduce) return;
+  const flat = view.matches('.grid-ov, .grid-2, .cols3, .cards');
+  const items = flat ? [...view.children] : [...view.children].flatMap((c) => (c.matches('div:not(.tabs):not(.panel)') && c.children.length ? [...c.children] : [c]));
+  items.forEach((c, i) =>
+    c.animate([{ opacity: 0, transform: 'translateY(14px) scale(0.97)' }, { opacity: 1, transform: 'none' }], {
+      duration: 560,
+      delay: Math.min(i, 8) * 45,
+      easing: SPRING,
+      fill: 'backwards',
+    }),
+  );
+}
 const tok = (n) => css.getPropertyValue(n).trim();
 const font = () => `11px ${tok('--mono')}`;
 
@@ -76,9 +134,11 @@ function table(cols, rows) {
   return wrap;
 }
 
-function chartBox(h, paint) {
-  const box = el('div', 'chart');
-  box.style.height = `${h}px`;
+function chartBox(h0, paint) {
+  const fill = h0 === 'fill';
+  const box = el('div', fill ? 'chart fill' : 'chart');
+  if (!fill) box.style.height = `${h0}px`;
+  let shown = false;
   const c = el('canvas');
   c.setAttribute('role', 'img');
   const tip = el('div', 'tip');
@@ -89,7 +149,8 @@ function chartBox(h, paint) {
   const draw = () => {
     raf = 0;
     const w = box.clientWidth;
-    if (!w) return;
+    const h = fill ? box.clientHeight : h0;
+    if (!w || !h) return;
     c.style.width = `${w}px`;
     c.style.height = `${h}px`;
     const out = paint(c, w, h, Math.min(devicePixelRatio || 1, 2), hover);
@@ -98,6 +159,10 @@ function chartBox(h, paint) {
       tip.textContent = out.text;
       tip.style.transform = `translateX(${Math.min(Math.max(hover - 40, 0), w - 150)}px)`;
     } else tip.hidden = true;
+    if (!shown) {
+      shown = true;
+      if (!reduce) c.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 1100, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    }
   };
   const queue = () => raf || (raf = requestAnimationFrame(draw));
   c.addEventListener('pointermove', (e) => {
@@ -119,7 +184,8 @@ function overview(state) {
   const o = state.data.overview;
   const v = el('div', 'view grid-ov');
   const hero = panel('', 'hero');
-  const net = el('div', 'big', usd(o.backtest.net, true));
+  const net = el('div', 'big');
+  countTo(net, o.backtest.net, (v) => usd(v, true), 1100);
   const hl = el('div', 'hl');
   const ring = el('div', 'ring');
   const rin = el('div');
@@ -135,7 +201,7 @@ function overview(state) {
   );
   const eq = panel('Equity');
   eq.append(
-    chartBox(220, (c, w, h, dpr, hv) => {
+    chartBox('fill', (c, w, h, dpr, hv) => {
       const r = draw_series(c, o.equity, w, h, dpr, hv, tok('--text'), tok('--area'), tok('--line'), tok('--muted'), font());
       const s = split(r);
       return s && { text: `#${s[0]}  $${s[1]}` };
@@ -149,7 +215,9 @@ function overview(state) {
     }),
   );
   const roll = panel('Rolling win, 20');
-  roll.append(el('pre', 'ascii', spark(o.rolling.slice(-48))), el('div', 'ss', `${pct(o.rolling.at(-1), 0)} last 20`));
+  const tail = el('pre', 'ascii tail');
+  tail.append(el('span', '', spark(o.rolling.slice(-64))));
+  roll.append(tail, el('div', 'ss', `${pct(o.rolling.at(-1), 0)} last 20`));
   const fw = panel('Forward paper');
   fw.append(
     el('pre', 'ascii', `[${meter(o.forward.closed, o.forward.target)}] ${o.forward.closed}/${o.forward.target}`),
@@ -161,7 +229,7 @@ function overview(state) {
     stat('Pace', `~${o.forward.perMonth}/mo`),
     stat('Balance', usd(o.forward.balance)),
   );
-  const live = panel('Live');
+  const live = panel('Live', 'live');
   live.append(el('div', 'state blocked', o.live.state.toUpperCase()), gateList(o.live.gate));
   const log = panel('Activity', 'log');
   o.events.forEach((e) => {
@@ -189,10 +257,15 @@ async function trading(state, sub) {
   const body = el('div');
   const go = (k) => {
     tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.k === k)));
-    body.replaceChildren();
-    if (k === 'paper') body.append(paperPane(state));
-    if (k === 'live') body.append(livePane(state));
-    if (k === 'history') historyPane(state).then((n) => body.append(n));
+    tabs.sync();
+    const put = (n) => {
+      body.replaceChildren(n);
+      if (v.isConnected) enter(body);
+    };
+    if (k === 'paper') put(paperPane(state));
+    if (k === 'live') put(livePane(state));
+    if (k === 'history') historyPane(state).then((n) => k === tabs.querySelector('[aria-selected="true"]')?.dataset.k && put(n));
+    history.replaceState(null, '', `#trading/${k}`);
   };
   ['paper', 'live', 'history'].forEach((k) => {
     const b = el('button', 'tab', k[0].toUpperCase() + k.slice(1));
@@ -203,8 +276,9 @@ async function trading(state, sub) {
     tabs.append(b);
   });
   tabs.setAttribute('role', 'tablist');
+  pill(tabs, '[aria-selected="true"]');
   v.append(tabs, body);
-  go(sub || 'paper');
+  go(['paper', 'live', 'history'].includes(sub) ? sub : 'paper');
   return v;
 }
 
@@ -212,7 +286,9 @@ function paperPane(state) {
   const o = state.data.overview;
   const g = el('div', 'grid-2');
   const acct = panel('Paper account');
-  acct.append(el('div', 'big', usd(o.forward.balance)), el('div', 'kv'));
+  const bal = el('div', 'big');
+  countTo(bal, o.forward.balance, (v) => usd(v), 900);
+  acct.append(bal, el('div', 'kv'));
   acct.lastChild.append(stat('Open', o.forward.open ? o.forward.open.sym : 'flat'), stat('Closed', String(o.forward.closed)), stat('Strategy', o.strategy));
   const k = panel('Kill switch');
   k.append(killControl(state));
@@ -314,14 +390,16 @@ async function charts(state, sub) {
   const head = el('div', 'chead');
   const show = async (sym) => {
     tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.textContent === sym)));
+    tabs.sync();
     const d = await state.load(`candles/${sym}`);
+    if (!d) return;
     const n = d.ohlc.length / 4;
     const last = d.ohlc[n * 4 - 1];
     const first = d.ohlc[0];
     head.replaceChildren(el('span', 'csym', sym), el('span', 'cpx', num(last)), el('span', `cchg ${dir(last - first)}`, signed(((last - first) / first) * 100, 2, '%')), el('span', 'ss', `${d.frame} · ${n} bars · ${d.setups.length} setups`));
     holder.replaceChildren(
       chartBox(Math.max(320, Math.min(520, innerHeight - 260)), (c, w, h, dpr, hv) => {
-        const s = split(draw_candles(c, d.ohlc, d.ema, Uint32Array.from(d.setups), w, h, dpr, hv, tok('--cup'), tok('--cdown'), tok('--soft'), tok('--line'), tok('--muted'), font()));
+        const s = split(draw_candles(c, d.ohlc, d.ema, Uint32Array.from(d.setups || []), w, h, dpr, hv, tok('--cup'), tok('--cdown'), tok('--soft'), tok('--line'), tok('--muted'), font()));
         return s && { text: `O ${s[1]}  H ${s[2]}  L ${s[3]}  C ${s[4]}` };
       }),
     );
@@ -334,6 +412,7 @@ async function charts(state, sub) {
     b.onclick = () => show(s);
     tabs.append(b);
   });
+  pill(tabs, '[aria-selected="true"]');
   const p = panel('');
   p.append(head, holder);
   v.append(tabs, p);
@@ -386,7 +465,8 @@ function scanner(state) {
   const feed = state.feed;
   const v = el('div', 'view cards');
   const cards = d.map((m) => {
-    const c = el('article', 'card');
+    const c = el('a', 'card');
+    c.href = `#charts/${m.sym}`;
     const top = el('div', 'ctop');
     const px = el('span', 'cpx');
     const ch = el('span', 'cchg');
@@ -409,13 +489,20 @@ function scanner(state) {
         ch.textContent = feed.quote_change(i);
         ch.className = `cchg ${dir(feed.quote_dir(i))}`;
       } else px.textContent = num(m.close.at(-1));
-      const w = cv.previousElementSibling.clientWidth;
-      if (w > 0) draw_spark_values(cv, m.close, w, 44, dpr, tok('--muted'));
-      cv.style.width = `${w}px`;
-      cv.style.height = '44px';
+      const w = Math.floor(cv.getBoundingClientRect().width);
+      if (w > 0 && cv.dataset.w !== String(w)) {
+        cv.dataset.w = String(w);
+        draw_spark_values(cv, m.close, w, 44, dpr, tok('--muted'));
+        cv.style.width = '';
+        cv.style.height = '';
+      }
     });
   };
   requestAnimationFrame(paint);
+  new ResizeObserver(() => {
+    cards.forEach(({ cv }) => delete cv.dataset.w);
+    paint();
+  }).observe(v);
   v.onFeed = paint;
   return v;
 }
@@ -544,6 +631,7 @@ export function mount(root, state) {
   const clock = el('span', 'clk');
   foot.append(el('span', `dot ${state.demo ? 'sim' : 'on'}`), clock, el('span', 'who', state.session?.name || (state.demo ? 'sim' : '')));
   rail.append(list, foot);
+  pill(list, '[aria-current="page"]');
   const main = el('main', 'main');
   main.id = 'content';
   root.append(rail, main);
@@ -554,16 +642,23 @@ export function mount(root, state) {
     const [k, sub] = (location.hash.slice(1) || 'overview').split('/');
     const r = ROUTES.find((x) => x[0] === k) || ROUTES[0];
     Object.entries(links).forEach(([key, a]) => (key === r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    list.sync();
     const t = ++token;
     if (state.locked) {
       main.replaceChildren(loginView(state));
       return;
     }
-    const view = await r[2](state, sub);
+    const old = current;
+    const [view] = await Promise.all([
+      r[2](state, sub),
+      old && !reduce ? old.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(0.985)' }], { duration: 140, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {}) : null,
+    ]);
     if (t !== token) return;
+    view.dataset.route = r[0];
     current = view;
     main.replaceChildren(view);
     main.scrollTop = 0;
+    enter(view);
   };
   addEventListener('hashchange', route);
   addEventListener('keydown', (e) => {
