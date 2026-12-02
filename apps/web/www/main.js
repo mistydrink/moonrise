@@ -130,6 +130,25 @@ const tasks = [
   { ms: 5000, run: async () => { state.dash = await import('./dash.js'); } },
 ].map((t) => ({ ...t, status: 'idle' }));
 
+state.data = {};
+state.load = async (name) => {
+  if (state.data[name]) return state.data[name];
+  const r = await get(demo ? `./data/${name.replace('/', '-')}.json` : `/api/v1/${name}`, 6000);
+  if (r.status === 401) {
+    state.locked = true;
+    return null;
+  }
+  if (!r.ok) throw new Error(String(r.status));
+  state.data[name] = await r.json();
+  return state.data[name];
+};
+
+tasks.splice(4, 0, {
+  ms: 6000,
+  status: 'idle',
+  run: () => Promise.all(['overview', 'scanner', 'risk', 'candles/MNQ'].map((n) => state.load(n))),
+});
+
 if (demo) {
   tasks[1].run = async () => { state.session = null; };
   tasks[2].run = demoSnapshot;

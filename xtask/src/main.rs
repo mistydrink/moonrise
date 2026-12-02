@@ -136,6 +136,7 @@ fn build_pages() -> Result<(), String> {
     let _ = fs::remove_dir_all(&out);
     copy_dir(&r.join("apps/web/www"), &out)?;
     fs::copy(r.join("apps/web/demo.txt"), out.join("demo.txt")).map_err(|e| e.to_string())?;
+    copy_dir(&r.join("apps/web/demo"), &out.join("data"))?;
     let index = out.join("index.html");
     let html = fs::read_to_string(&index).map_err(|e| e.to_string())?;
     let html = html.replacen(

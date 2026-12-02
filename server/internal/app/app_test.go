@@ -74,7 +74,7 @@ func TestNoSessionIsValid(t *testing.T) {
 		t.Fatalf("got %d", res.StatusCode)
 	}
 	body := readAll(t, do(t, "GET", srv.URL+"/api/snapshot", "", nil))
-	if !strings.Contains(body, "t NVDA ") || strings.Contains(body, "\nc ") {
+	if !strings.Contains(body, "t MNQ ") || strings.Contains(body, "\nc ") {
 		t.Fatalf("snapshot without session: %q", body)
 	}
 }

@@ -25,9 +25,9 @@ uniform vec2 u_moon;
 out vec4 o;
 
 vec3 pal(float h) {
-  vec3 p = vec3(0.06, 0.12, 0.42);
-  vec3 m = vec3(0.30, 0.52, 1.00);
-  vec3 c = vec3(0.93, 0.96, 1.00);
+  vec3 p = vec3(0.17, 0.18, 0.14);
+  vec3 m = vec3(0.29, 0.77, 0.71);
+  vec3 c = vec3(0.88, 0.90, 0.90);
   return h < 0.5 ? mix(p, m, h * 2.0) : mix(m, c, (h - 0.5) * 2.0);
 }
 
@@ -70,7 +70,7 @@ void main() {
     float e = u_dissolve * 1.25;
     vis = 1.0 - smoothstep(th - 0.06, th, e);
     float flash = smoothstep(th - 0.2, th - 0.06, e) * vis;
-    rgb += vec3(0.82, 0.9, 1.0) * flash * a * 0.9;
+    rgb += vec3(0.29, 0.77, 0.71) * flash * a * 0.9;
   }
   o = vec4(rgb * vis, vis);
 }

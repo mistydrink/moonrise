@@ -211,7 +211,7 @@ impl Feed {
             text: text.into(),
             font: font.into(),
         };
-        draw::chart(canvas, q.history(), w, h, dpr, hover, &p)
+        draw::chart(canvas, &draw::prices(q.history()), w, h, dpr, hover, &p)
     }
 
     pub fn draw_spark(
@@ -224,7 +224,7 @@ impl Feed {
         color: &str,
     ) -> Result<(), JsValue> {
         match self.q(i) {
-            Some(q) => draw::sparkline(canvas, q.history(), w, h, dpr, color),
+            Some(q) => draw::sparkline(canvas, &draw::prices(q.history()), w, h, dpr, color),
             None => Ok(()),
         }
     }
@@ -304,4 +304,113 @@ impl Default for Feed {
     fn default() -> Self {
         Self::new()
     }
+}
+
+fn palette(line: &str, area: &str, grid: &str, text: &str, font: &str) -> draw::Palette {
+    draw::Palette {
+        line: line.into(),
+        area: area.into(),
+        grid: grid.into(),
+        text: text.into(),
+        font: font.into(),
+    }
+}
+
+#[wasm_bindgen]
+#[allow(clippy::too_many_arguments)]
+pub fn draw_series(
+    canvas: &HtmlCanvasElement,
+    values: Vec<f64>,
+    w: f64,
+    h: f64,
+    dpr: f64,
+    hover: f64,
+    line: &str,
+    area: &str,
+    grid: &str,
+    text: &str,
+    font: &str,
+) -> Result<String, JsValue> {
+    draw::chart(
+        canvas,
+        &values,
+        w,
+        h,
+        dpr,
+        hover,
+        &palette(line, area, grid, text, font),
+    )
+}
+
+#[wasm_bindgen]
+pub fn draw_spark_values(
+    canvas: &HtmlCanvasElement,
+    values: Vec<f64>,
+    w: f64,
+    h: f64,
+    dpr: f64,
+    color: &str,
+) -> Result<(), JsValue> {
+    draw::sparkline(canvas, &values, w, h, dpr, color)
+}
+
+#[wasm_bindgen]
+#[allow(clippy::too_many_arguments)]
+pub fn draw_bars(
+    canvas: &HtmlCanvasElement,
+    values: Vec<f64>,
+    w: f64,
+    h: f64,
+    dpr: f64,
+    hover: f64,
+    up: &str,
+    down: &str,
+    grid: &str,
+    text: &str,
+    font: &str,
+) -> Result<String, JsValue> {
+    draw::bars(
+        canvas,
+        &values,
+        w,
+        h,
+        dpr,
+        hover,
+        up,
+        down,
+        &palette(text, "", grid, text, font),
+    )
+}
+
+#[wasm_bindgen]
+#[allow(clippy::too_many_arguments)]
+pub fn draw_candles(
+    canvas: &HtmlCanvasElement,
+    ohlc: Vec<f64>,
+    ema: Vec<f64>,
+    marks: Vec<u32>,
+    w: f64,
+    h: f64,
+    dpr: f64,
+    hover: f64,
+    up: &str,
+    down: &str,
+    line: &str,
+    grid: &str,
+    text: &str,
+    font: &str,
+) -> Result<String, JsValue> {
+    draw::candles(
+        canvas,
+        &ohlc,
+        &ema,
+        &marks,
+        w,
+        h,
+        dpr,
+        hover,
+        up,
+        down,
+        &palette(line, "", grid, text, font),
+    )
 }

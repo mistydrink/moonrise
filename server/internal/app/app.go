@@ -9,6 +9,7 @@ import (
 	"moonrise/server/internal/auth"
 	"moonrise/server/internal/callouts"
 	"moonrise/server/internal/market"
+	"moonrise/server/internal/platform"
 	"moonrise/server/internal/stream"
 	"moonrise/server/internal/web"
 )
@@ -27,6 +28,7 @@ type App struct {
 	Market   *market.Mock
 	Callouts *callouts.Mock
 	Hub      *stream.Hub
+	Platform *platform.Store
 	handler  http.Handler
 }
 
@@ -41,11 +43,13 @@ func New(cfg Config) *App {
 		Market:   m,
 		Callouts: callouts.NewMock(cfg.Seed, m, time.Now()),
 		Hub:      stream.NewHub(cfg.Origins),
+		Platform: platform.NewStore(cfg.Seed, time.Now()),
 	}
 	mux := http.NewServeMux()
 	mux.Handle("/api/session", a.Auth)
 	mux.HandleFunc("GET /api/snapshot", a.snapshot)
 	mux.HandleFunc("POST /api/callouts", a.postCallout)
+	a.Platform.Register(mux)
 	mux.Handle("GET /api/stream", a.Hub)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
 	if cfg.WebDir != "" {
