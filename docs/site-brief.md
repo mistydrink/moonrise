@@ -29,7 +29,14 @@ Navy, blue and white, 90/10 (`docs/next.md`). Night #04061a, deep #101531, moonl
 ## Done means
 Both drafts load with no console errors at 1440, 1280, 1024 and 390 wide, no horizontal scroll, the backdrop holds 60fps, and screenshots are reviewed before reporting.
 
+## Where things live
+- `/` is the landing site (draft A): `apps/web/www/index.html` with `site/site.css`, `site/site.js`, `site/head.js`.
+- `/app.html` is the app. The desktop shell opens it directly.
+- The ASCII moonrise plays only for signed-in members inside the app. Visitors without a session go straight to the invite screen.
+- Draft B is parked at `site/b.html`, not linked from anywhere.
+- mist is reworking the landing page into a product page for the agent and its app; check `git log` on `index.html` and `site/` before changing them.
+
 ## Open
-- Pick a draft, or mix: A (reeded moon) or B (ASCII hero, giant numbers, night timeline).
+- Payments aren't built, so "paid" currently means "has a session". Gate on a paid plan once billing exists.
 - Real track record and confidence once the model plugs into the gateway.
 - Privacy policy, terms and cancel flow before launch.
