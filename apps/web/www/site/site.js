@@ -7,6 +7,7 @@ const dpr = () => Math.min(devicePixelRatio || 1, 2);
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const MONO = 'MoonMono, ui-monospace, monospace';
+let heroCovers = false;
 
 function sky() {
   const c = $('#sky');
@@ -34,7 +35,7 @@ function sky() {
   const t0 = performance.now();
   const loop = (now) => {
     shown += (prog() - shown) * 0.12;
-    if (!document.hidden) b.draw((now - t0) / 1000, shown);
+    if (!document.hidden && !heroCovers) b.draw((now - t0) / 1000, shown);
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
@@ -56,9 +57,20 @@ function asciiHero() {
   fit();
   new ResizeObserver(fit).observe(box);
   let visible = true;
-  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(box);
+  new IntersectionObserver(
+    ([e]) => {
+      visible = e.isIntersecting;
+      heroCovers = e.intersectionRatio > 0.98;
+    },
+    { threshold: [0, 0.98, 1] },
+  ).observe(box);
+  let last = 0;
   const loop = (now) => {
-    if (visible && !document.hidden) intro.frame(now);
+    const settled = intro.phase() >= 2;
+    if (visible && !document.hidden && (!settled || now - last >= 32)) {
+      last = now;
+      intro.frame(now);
+    }
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
