@@ -57,3 +57,15 @@ func TestCandlesNeverSendNullLists(t *testing.T) {
 		}
 	}
 }
+
+func TestPublicFiguresNeedNoSessionAndHideTrades(t *testing.T) {
+	_, srv, _ := setup(t)
+	res := do(t, "GET", srv.URL+"/api/public/figures", "", nil)
+	if res.StatusCode != http.StatusOK {
+		t.Fatalf("figures: %d", res.StatusCode)
+	}
+	body := readAll(t, res)
+	if !strings.Contains(body, `"winRate"`) || strings.Contains(body, `"events"`) || strings.Contains(body, `"gate"`) {
+		t.Fatalf("figures body: %s", body[:min(200, len(body))])
+	}
+}
