@@ -1,4 +1,4 @@
-pub const MAX_DPR: f32 = 2.0;
+pub const MAX_DPR: f32 = 1.5;
 pub const MIN_COLS: u32 = 60;
 pub const MAX_COLS: u32 = 240;
 const CELL_CSS_W: f32 = 8.0;
@@ -90,7 +90,7 @@ mod tests {
     fn ultra_wide_is_capped() {
         let g = fit_grid(5120.0, 1440.0, 2.0);
         assert!(g.cols <= MAX_COLS * 21 / 20, "{g:?}");
-        assert!(g.canvas_w() >= 5120 * 2);
+        assert!(g.canvas_w() as f32 >= 5120.0 * MAX_DPR);
     }
 
     #[test]
