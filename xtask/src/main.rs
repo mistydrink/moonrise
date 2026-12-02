@@ -137,14 +137,16 @@ fn build_pages() -> Result<(), String> {
     copy_dir(&r.join("apps/web/www"), &out)?;
     fs::copy(r.join("apps/web/demo.txt"), out.join("demo.txt")).map_err(|e| e.to_string())?;
     copy_dir(&r.join("apps/web/demo"), &out.join("data"))?;
-    let index = out.join("app.html");
-    let html = fs::read_to_string(&index).map_err(|e| e.to_string())?;
-    let html = html.replacen(
-        "<html lang=\"en\"",
-        "<html lang=\"en\" data-mode=\"demo\"",
-        1,
-    );
-    fs::write(&index, html).map_err(|e| e.to_string())?;
+    for page in ["app.html", "index.html"] {
+        let file = out.join(page);
+        let html = fs::read_to_string(&file).map_err(|e| e.to_string())?;
+        let html = html.replacen(
+            "<html lang=\"en\"",
+            "<html lang=\"en\" data-mode=\"demo\"",
+            1,
+        );
+        fs::write(&file, html).map_err(|e| e.to_string())?;
+    }
     let csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'";
     let headers = format!(
         "/*\n  Content-Security-Policy: {csp}\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Cache-Control: no-cache\n"
