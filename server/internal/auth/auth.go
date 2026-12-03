@@ -109,6 +109,10 @@ func (s *Store) Middleware(next http.Handler) http.Handler {
 	})
 }
 
+func WithUser(ctx context.Context, u User) context.Context {
+	return context.WithValue(ctx, ctxKey{}, u)
+}
+
 func FromContext(ctx context.Context) (User, bool) {
 	u, ok := ctx.Value(ctxKey{}).(User)
 	return u, ok
