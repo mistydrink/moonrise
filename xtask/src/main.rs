@@ -137,6 +137,17 @@ fn build_pages() -> Result<(), String> {
     copy_dir(&r.join("apps/web/www"), &out)?;
     fs::copy(r.join("apps/web/demo.txt"), out.join("demo.txt")).map_err(|e| e.to_string())?;
     copy_dir(&r.join("apps/web/demo"), &out.join("data"))?;
+    let support = env::var("MOONRISE_SUPPORT_EMAIL").map_err(|_| "set MOONRISE_SUPPORT_EMAIL for the support links".to_string())?;
+    if !support.contains('@') || support.contains(['<', '>', '"', ' ']) {
+        return Err("MOONRISE_SUPPORT_EMAIL is not an email".into());
+    }
+    for entry in fs::read_dir(&out).map_err(|e| e.to_string())? {
+        let path = entry.map_err(|e| e.to_string())?.path();
+        if path.extension().is_some_and(|x| x == "html") {
+            let html = fs::read_to_string(&path).map_err(|e| e.to_string())?;
+            fs::write(&path, html.replace("__SUPPORT_EMAIL__", &support)).map_err(|e| e.to_string())?;
+        }
+    }
     for page in ["app.html", "index.html"] {
         let file = out.join(page);
         let html = fs::read_to_string(&file).map_err(|e| e.to_string())?;
