@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"moonrise/server/internal/accounts"
 	"moonrise/server/internal/app"
 	"moonrise/server/internal/auth"
 	"moonrise/server/internal/billing"
@@ -65,7 +66,17 @@ func main() {
 		slog.Warn("dev mode: loopback requests are signed in as dev")
 	}
 
-	a := app.New(app.Config{
+	site := os.Getenv("MOONRISE_SITE_URL")
+	if site == "" {
+		site = "http://" + *addr
+	}
+	var mail accounts.Mailer
+	if key := os.Getenv("RESEND_API_KEY"); key != "" {
+		mail = accounts.Resend{Key: key, From: os.Getenv("MOONRISE_MAIL_FROM")}
+	} else if *dev {
+		mail = accounts.Log{}
+	}
+	a, err := app.New(app.Config{
 		WebDir:  *webDir,
 		Origins: allowed,
 		Seed:    uint64(time.Now().UnixNano()),
@@ -75,9 +86,14 @@ func main() {
 			SecretKey:     os.Getenv("STRIPE_SECRET_KEY"),
 			WebhookSecret: os.Getenv("STRIPE_WEBHOOK_SECRET"),
 			Prices:        map[string]string{"moonrise": os.Getenv("STRIPE_PRICE_MOONRISE")},
-			SiteURL:       os.Getenv("MOONRISE_SITE_URL"),
+			SiteURL:       site,
 		},
+		Accounts: accounts.Config{Path: os.Getenv("MOONRISE_ACCOUNTS"), Site: site, Mail: mail},
 	})
+	if err != nil {
+		slog.Error("start", "err", err)
+		os.Exit(1)
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 	go a.Run(ctx)

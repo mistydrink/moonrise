@@ -6,10 +6,10 @@ import (
 	"net/http"
 	"time"
 
+	"moonrise/server/internal/accounts"
 	"moonrise/server/internal/auth"
 	"moonrise/server/internal/billing"
 	"moonrise/server/internal/callouts"
-	"moonrise/server/internal/invites"
 	"moonrise/server/internal/market"
 	"moonrise/server/internal/platform"
 	"moonrise/server/internal/stream"
@@ -17,12 +17,13 @@ import (
 )
 
 type Config struct {
-	WebDir  string
-	Origins []string
-	Auth    auth.Config
-	Billing billing.Config
-	Tick    time.Duration
-	Seed    uint64
+	WebDir   string
+	Origins  []string
+	Auth     auth.Config
+	Billing  billing.Config
+	Accounts accounts.Config
+	Tick     time.Duration
+	Seed     uint64
 }
 
 type App struct {
@@ -35,11 +36,13 @@ type App struct {
 	handler  http.Handler
 }
 
-func New(cfg Config) *App {
+func New(cfg Config) (*App, error) {
 	if cfg.Tick == 0 {
 		cfg.Tick = 400 * time.Millisecond
 	}
 	m := market.NewMock(cfg.Seed)
+	bill := billing.New(cfg.Billing)
+	cfg.Auth.Paid = bill.Entitled
 	a := &App{
 		cfg:      cfg,
 		Auth:     auth.New(cfg.Auth),
@@ -54,15 +57,20 @@ func New(cfg Config) *App {
 	mux.HandleFunc("POST /api/callouts", a.postCallout)
 	a.Platform.Register(mux)
 	platform.NewLayoutStore().Register(mux)
-	mux.Handle("POST /api/invites", invites.New(nil))
-	billing.New(cfg.Billing).Register(mux)
+	bill.Register(mux)
+	cfg.Accounts.Issue = a.Auth.Issue
+	acc, err := accounts.New(cfg.Accounts)
+	if err != nil {
+		return nil, err
+	}
+	acc.Register(mux)
 	mux.Handle("GET /api/stream", a.Hub)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
 	if cfg.WebDir != "" {
 		mux.Handle("/", web.Static(cfg.WebDir))
 	}
 	a.handler = web.Headers(a.cors(a.Auth.Middleware(mux)))
-	return a
+	return a, nil
 }
 
 func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {

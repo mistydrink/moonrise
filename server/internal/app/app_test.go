@@ -20,11 +20,14 @@ func (c *clock) now() time.Time { return c.t }
 func setup(t *testing.T) (*App, *httptest.Server, *clock) {
 	t.Helper()
 	c := &clock{t: time.Unix(1_800_000_000, 0)}
-	a := New(Config{
+	a, err := New(Config{
 		Seed: 1,
 		Auth: auth.Config{Invites: map[string]string{auth.HashCode("moon-code"): "ren", auth.HashCode("sun-code"): "kai"}, TTL: time.Hour, Now: c.now},
 		Tick: 10 * time.Millisecond,
 	})
+	if err != nil {
+		t.Fatal(err)
+	}
 	srv := httptest.NewServer(a)
 	t.Cleanup(srv.Close)
 	host := strings.TrimPrefix(srv.URL, "http://")
