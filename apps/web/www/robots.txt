@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /account.html
+Disallow: /app.html
+Sitemap: https://moonrise-sigma.vercel.app/sitemap.xml
