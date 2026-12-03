@@ -66,6 +66,7 @@ func main() {
 		slog.Warn("dev mode: loopback requests are signed in as dev")
 	}
 
+	auth.TrustProxy = os.Getenv("MOONRISE_TRUST_PROXY") == "on"
 	site := os.Getenv("MOONRISE_SITE_URL")
 	if site == "" {
 		site = "http://" + *addr
@@ -73,7 +74,7 @@ func main() {
 	var mail accounts.Mailer
 	if key := os.Getenv("RESEND_API_KEY"); key != "" {
 		mail = accounts.Resend{Key: key, From: os.Getenv("MOONRISE_MAIL_FROM")}
-	} else if *dev {
+	} else if *dev || os.Getenv("MOONRISE_MAIL") == "log" {
 		mail = accounts.Log{}
 	}
 	a, err := app.New(app.Config{
