@@ -21,6 +21,7 @@ const (
 
 type User struct {
 	Name string `json:"name"`
+	Paid bool   `json:"paid"`
 }
 
 type session struct {
@@ -33,6 +34,7 @@ type Config struct {
 	TTL      time.Duration
 	Secure   bool
 	DevLocal bool
+	Paid     func(name string) bool
 	Now      func() time.Time
 }
 
@@ -93,7 +95,7 @@ func (s *Store) Lookup(r *http.Request) (User, bool) {
 		}
 	}
 	if s.cfg.DevLocal && isLoopback(r) {
-		return User{Name: "dev"}, true
+		return User{Name: "dev", Paid: true}, true
 	}
 	return User{}, false
 }
@@ -141,6 +143,9 @@ func (s *Store) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 			w.WriteHeader(http.StatusNoContent)
 			return
+		}
+		if !u.Paid && s.cfg.Paid != nil {
+			u.Paid = s.cfg.Paid(u.Name)
 		}
 		writeJSON(w, http.StatusOK, u)
 	case http.MethodPost:
@@ -190,10 +195,10 @@ func (s *Store) signIn(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.mu.Lock()
-	s.sessions[id] = session{user: User{Name: name}, expires: s.cfg.Now().Add(s.cfg.TTL)}
+	s.sessions[id] = session{user: User{Name: name, Paid: true}, expires: s.cfg.Now().Add(s.cfg.TTL)}
 	s.mu.Unlock()
 	s.cookie(w, id, int(s.cfg.TTL.Seconds()))
-	writeJSON(w, http.StatusOK, User{Name: name})
+	writeJSON(w, http.StatusOK, User{Name: name, Paid: true})
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
@@ -237,4 +242,16 @@ func (l *Limiter) Allow(key string) bool {
 		}
 	}
 	return true
+}
+
+func (s *Store) Issue(w http.ResponseWriter, name string) error {
+	id, err := newID()
+	if err != nil {
+		return err
+	}
+	s.mu.Lock()
+	s.sessions[id] = session{user: User{Name: name}, expires: s.cfg.Now().Add(s.cfg.TTL)}
+	s.mu.Unlock()
+	s.cookie(w, id, int(s.cfg.TTL.Seconds()))
+	return nil
 }
