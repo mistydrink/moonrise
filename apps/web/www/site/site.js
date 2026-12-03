@@ -292,24 +292,16 @@ function form() {
       input.focus();
       return;
     }
-    btn.disabled = true;
-    say('');
-    try {
-      const r = await fetch('/api/invites', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: input.value.trim(), company: $('input[name=company]', f)?.value || '' }) });
-      if (r.status === 202) {
-        f.replaceWith(Object.assign(document.createElement('p'), { className: 'lede', textContent: `Check ${input.value.trim()} for a link to confirm your place.` }));
-        window.va?.('event', { name: 'invite' });
-        say('');
-        return;
-      }
-      if (r.status === 429) say('Too many tries from here. Give it a minute and send again.', true);
-      else if (r.status === 422) say('That email is missing something.', true);
-      else if (r.status === 503) say("Moonrise couldn't send the email. Send it again.", true);
-      else say("Moonrise didn't take that. Send it again.", true);
-    } catch {
-      say("Couldn't reach Moonrise. Check your connection and send again.", true);
+    const to = $('a[href^="mailto:"]')?.getAttribute('href')?.slice(7) || '';
+    if (!to.includes('@')) {
+      say("Couldn't find the Moonrise inbox. Reload and try again.", true);
+      return;
     }
-    btn.disabled = false;
+    const email = input.value.trim();
+    const q = new URLSearchParams({ subject: 'Moonrise invite request', body: `Please add ${email} to the Moonrise list.` }).toString().replace(/\+/g, '%20');
+    window.va?.('event', { name: 'invite' });
+    location.href = `mailto:${to}?${q}`;
+    say('Your email app should open with the request ready. Send it to hold your place.');
   });
 }
 
