@@ -4,6 +4,9 @@
   "installCommand": "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none",
   "buildCommand": "export PATH=\"$HOME/.cargo/bin:$PATH\" && cargo xtask pages && rm -rf public && cp -r target/pages public",
   "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://moonrise-api.fly.dev/api/:path*" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
