@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"moonrise/server/internal/auth"
+	"moonrise/server/internal/billing"
 	"moonrise/server/internal/callouts"
 	"moonrise/server/internal/invites"
 	"moonrise/server/internal/market"
@@ -19,6 +20,7 @@ type Config struct {
 	WebDir  string
 	Origins []string
 	Auth    auth.Config
+	Billing billing.Config
 	Tick    time.Duration
 	Seed    uint64
 }
@@ -53,6 +55,7 @@ func New(cfg Config) *App {
 	a.Platform.Register(mux)
 	platform.NewLayoutStore().Register(mux)
 	mux.Handle("POST /api/invites", invites.New(nil))
+	billing.New(cfg.Billing).Register(mux)
 	mux.Handle("GET /api/stream", a.Hub)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
 	if cfg.WebDir != "" {

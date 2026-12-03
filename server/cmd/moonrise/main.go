@@ -16,6 +16,7 @@ import (
 
 	"moonrise/server/internal/app"
 	"moonrise/server/internal/auth"
+	"moonrise/server/internal/billing"
 )
 
 func invites(dev bool) map[string]string {
@@ -69,6 +70,13 @@ func main() {
 		Origins: allowed,
 		Seed:    uint64(time.Now().UnixNano()),
 		Auth:    auth.Config{Invites: invites(*dev), Secure: *secure, DevLocal: *dev},
+		Billing: billing.Config{
+			ForSale:       os.Getenv("MOONRISE_FOR_SALE") == "on",
+			SecretKey:     os.Getenv("STRIPE_SECRET_KEY"),
+			WebhookSecret: os.Getenv("STRIPE_WEBHOOK_SECRET"),
+			Prices:        map[string]string{"moonrise": os.Getenv("STRIPE_PRICE_MOONRISE")},
+			SiteURL:       os.Getenv("MOONRISE_SITE_URL"),
+		},
 	})
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
