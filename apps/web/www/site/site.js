@@ -295,14 +295,16 @@ function form() {
     btn.disabled = true;
     say('');
     try {
-      const r = await fetch('/api/invites', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: input.value.trim() }) });
+      const r = await fetch('/api/invites', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: input.value.trim(), company: $('input[name=company]', f)?.value || '' }) });
       if (r.status === 202) {
-        f.replaceWith(Object.assign(document.createElement('p'), { className: 'lede', textContent: `You're on the list. We'll write to ${input.value.trim()} when a seat opens.` }));
+        f.replaceWith(Object.assign(document.createElement('p'), { className: 'lede', textContent: `Check ${input.value.trim()} for a link to confirm your place.` }));
+        window.va?.('event', { name: 'invite' });
         say('');
         return;
       }
       if (r.status === 429) say('Too many tries from here. Give it a minute and send again.', true);
       else if (r.status === 422) say('That email is missing something.', true);
+      else if (r.status === 503) say("Moonrise couldn't send the email. Send it again.", true);
       else say("Moonrise didn't take that. Send it again.", true);
     } catch {
       say("Couldn't reach Moonrise. Check your connection and send again.", true);
