@@ -288,3 +288,38 @@ footer { padding: 10vh var(--pad) 28px; display: grid; gap: 24px; overflow: hidd
   .js .hero .line > span, .js .hero .lede { transform: none; opacity: 1; transition: none; }
   .pane, .step, .conf i, .bar i, .btn, .caps .go { transition: none; }
 }
+
+.plain main { min-height: 70vh; }
+.solo { min-height: 78vh; display: grid; align-content: center; justify-items: start; gap: 28px; padding: 18vh var(--pad) 8vh; }
+.solo h1 { font-size: clamp(40px, 6vw, 96px); overflow-wrap: anywhere; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; text-decoration: none; }
+.btn.ghost { background: transparent; color: var(--moon); border: 1px solid var(--edge-hi); }
+.facts { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; width: min(760px, 100%); }
+.facts dt { color: var(--steel); font-size: 15px; }
+.facts dd { margin: 4px 0 0; font-size: clamp(28px, 3vw, 44px); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.mark { margin-left: 4px; color: var(--steel); text-decoration: none; font-size: 0.8em; vertical-align: super; display: inline-block; min-width: 24px; min-height: 24px; text-align: center; }
+.legal { max-width: 76ch; padding: 18vh var(--pad) 8vh; }
+.legal h1 { font-size: clamp(40px, 5vw, 76px); }
+.legal .updated { color: var(--steel); margin: 12px 0 48px; }
+.legal section { margin-bottom: 40px; }
+.legal h2 { font-size: 24px; letter-spacing: -0.02em; margin-bottom: 12px; }
+.legal p, .legal li { color: #c9d2f2; }
+.legal ul { padding-left: 1.2em; }
+.legal a { color: var(--moon); }
+.faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: clamp(24px, 5vw, 80px); padding-top: 10vh; padding-bottom: 6vh; align-items: start; }
+.qs { display: grid; gap: 10px; }
+.qs details { background: var(--glass); border: 1px solid var(--edge); border-radius: 16px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+.qs summary { cursor: pointer; list-style: none; min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 22px; font-size: 18px; }
+.qs summary::-webkit-details-marker { display: none; }
+.qs summary::after { content: "+"; color: var(--steel); font-size: 22px; transition: transform 320ms var(--spring); }
+.qs details[open] summary::after { transform: rotate(45deg); }
+.qs details p { margin: 0; padding: 0 22px 20px; color: #c9d2f2; max-width: 60ch; }
+@media (max-width: 900px) {
+  .faq { grid-template-columns: minmax(0, 1fr); }
+  .facts { grid-template-columns: minmax(0, 1fr); }
+}
+[hidden] { display: none !important; }
+.facts dd { white-space: nowrap; font-size: clamp(26px, 2.6vw, 40px); }
+.legal section { padding: 0; }
