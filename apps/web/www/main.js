@@ -256,7 +256,7 @@ async function start() {
   await init();
   state.feed = new Feed();
   await runTask(tasks[1]);
-  if (state.session) {
+  if (state.session?.paid) {
     await timeout(document.fonts.load('16px MoonMono'), 2500).catch(() => {});
     try {
       intro = new Intro(canvas, FONT, returning, reduced);
