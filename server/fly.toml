@@ -1,0 +1,28 @@
+app = "moonrise-api"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  MOONRISE_SITE_URL = "https://moonrise-sigma.vercel.app"
+  MOONRISE_ACCOUNTS = "/data/accounts.json"
+  MOONRISE_TRUST_PROXY = "on"
+
+[[mounts]]
+  source = "moonrise_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    path = "/api/session"
+    timeout = "5s"
