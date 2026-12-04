@@ -1,4 +1,5 @@
 import init, { Backdrop, Feed, Intro, draw_series } from '../pkg/moonrise_intro_web.js';
+import { intro, fallback, wipe } from './intro.js';
 
 const doc = document.documentElement;
 const draft = doc.dataset.draft;
@@ -13,17 +14,59 @@ let pulse = () => {};
 
 function sky() {
   const c = $('#sky');
-  if (!c) return;
+  if (!c) {
+    fallback();
+    return;
+  }
   let b;
   try {
     b = new Backdrop(c);
   } catch {
     c.hidden = true;
+    fallback();
     return;
   }
   if (draft === 'b') b.set_reeds(0);
-  const fit = () => b.resize(innerWidth, innerHeight, innerWidth > 1600 ? 0.5 : 0.65);
+  let fx = null;
+  let hold = doc.classList.contains('intro') && !reduce;
+  const fit = () => {
+    if (!fx && !hold) b.resize(innerWidth, innerHeight, innerWidth > 1600 ? 0.5 : 0.65);
+  };
   fit();
+  if (hold) {
+    intro(b, reduce, () => {
+      fx = null;
+      fit();
+    })
+      .then((f) => {
+        fx = f;
+        hold = false;
+      })
+      .catch(() => {
+        hold = false;
+        fx = null;
+        doc.classList.remove('intro');
+        b.end_intro();
+        fit();
+      });
+  }
+  if (draft === 'a' && !reduce) {
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || fx || hold) return;
+      const a = e.target.closest('a[href]');
+      if (!a || a.target) return;
+      const u = new URL(a.href, location.href);
+      if (u.origin !== location.origin || !/\/(signin|risk|privacy|terms)\.html$/.test(u.pathname)) return;
+      e.preventDefault();
+      fx = wipe(b, u.href, () => {});
+    });
+    addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      b.end_intro();
+      fx = null;
+      fit();
+    });
+  }
   new ResizeObserver(fit).observe(doc);
   const prog = () => Math.min(1, scrollY / (innerHeight * 2.4));
   if (reduce) {
@@ -65,7 +108,8 @@ function sky() {
     ptr[1] += (aim[1] - ptr[1]) * 0.06;
     b.set_pointer(ptr[0], ptr[1]);
     b.set_tint(tint[0], tint[1], tint[2], 0.35 * Math.max(0, 1 - (now - hit) / 1200));
-    if (!document.hidden && !heroCovers) b.draw((now - t0) / 1000, shown);
+    if (fx) fx.frame(now);
+    if (!hold && !document.hidden && !heroCovers) b.draw((now - t0) / 1000, shown);
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
@@ -394,4 +438,5 @@ init()
   .catch(() => {
     const s = $('#sky');
     if (s) s.hidden = true;
+    fallback();
   });
