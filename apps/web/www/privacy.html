@@ -9,19 +9,22 @@
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <script src="./site/head.js"></script>
 <script src="./site/analytics.js"></script>
+<script src="./site/nav.js" defer></script>
 <link rel="preload" href="./fonts/ui.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./site/site.css">
 </head>
 <body class="plain">
+<a class="skip" href="#main">Skip to content</a>
 <nav class="cap" aria-label="Main">
   <a class="word" href="./">Moonrise</a>
-  <div class="caps">
+  <div class="caps" id="nav-links">
+    <button class="menu" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menu"><span></span><span></span></button>
     <a href="./#pricing">Pricing</a>
     <a href="./signin.html">Sign in</a>
     <a class="go" href="./#access">Get an invite</a>
   </div>
 </nav>
-<main class="legal">
+<main id="main" class="legal">
   <h1>Privacy policy</h1>
   <p class="updated">Last updated December 2, 2026</p>
   <section id="who-we-are"><h2>Who we are</h2><p>Moonrise makes a trading app and the website you are on. For anything about your data, write to <a href="mailto:__SUPPORT_EMAIL__">__SUPPORT_EMAIL__</a>.</p></section><section id="what-we-collect"><h2>What we collect</h2><ul><li>Your email address, when you join the list or sign in.</li><li>The plan you showed interest in, if you picked one.</li><li>When you joined, confirmed and last signed in.</li><li>A session cookie that keeps you signed in. It is strictly necessary and holds no personal data.</li><li>Your IP address, held briefly in memory to stop abuse. We don't store it with your account.</li><li>Page views through Vercel Web Analytics, which is cookieless and doesn't identify you.</li></ul></section><section id="how-we-use-it"><h2>How we use it</h2><p>We don't sell or rent your data, and we don't use it for advertising.</p><ul><li>To confirm your email and hold your place on the list.</li><li>To send sign-in links and messages about your account.</li><li>To tell you when a seat opens or the product changes.</li></ul></section><section id="who-processes-it-for-us"><h2>Who processes it for us</h2><ul><li>Vercel hosts the website and provides the analytics.</li><li>Fly.io hosts the server and stores accounts.</li><li>Resend sends our emails.</li><li>Stripe will handle payments once Moonrise is for sale. Card details go to Stripe, never to us.</li></ul></section><section id="how-long-we-keep-it"><h2>How long we keep it</h2><p>We keep your account while it exists. Ask us to delete it any time and we remove it within 30 days, except what the law makes us keep.</p></section><section id="your-rights"><h2>Your rights</h2><p>You can ask to see, correct, export or delete your data, or object to how we use it. Email <a href="mailto:__SUPPORT_EMAIL__">__SUPPORT_EMAIL__</a>. If you are in the EU, UK or California you also have the rights your local law gives you, including complaining to your data protection authority.</p></section><section id="children"><h2>Children</h2><p>Moonrise is for people 18 and over. We don't knowingly collect data from anyone younger.</p></section><section id="changes"><h2>Changes</h2><p>If we change this policy in a way that matters, we'll email you before it takes effect.</p></section>

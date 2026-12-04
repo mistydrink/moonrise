@@ -9,20 +9,23 @@
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <script src="./site/head.js"></script>
 <script src="./site/analytics.js"></script>
+<script src="./site/nav.js" defer></script>
 <link rel="preload" href="./fonts/ui.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./site/site.css">
 <script type="module" src="./site/page.js"></script>
 </head>
 <body class="plain">
+<a class="skip" href="#main">Skip to content</a>
 <nav class="cap" aria-label="Main">
   <a class="word" href="./">Moonrise</a>
-  <div class="caps">
+  <div class="caps" id="nav-links">
+    <button class="menu" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menu"><span></span><span></span></button>
     <a href="./#pricing">Pricing</a>
     <a href="./signin.html">Sign in</a>
     <a class="go" href="./#access">Get an invite</a>
   </div>
 </nav>
-<main class="solo">
+<main id="main" class="solo">
   <div class="acct" hidden>
     <h1 data-k="email">&nbsp;</h1>
     <dl class="facts">

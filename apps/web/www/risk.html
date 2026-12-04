@@ -9,19 +9,22 @@
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <script src="./site/head.js"></script>
 <script src="./site/analytics.js"></script>
+<script src="./site/nav.js" defer></script>
 <link rel="preload" href="./fonts/ui.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./site/site.css">
 </head>
 <body class="plain">
+<a class="skip" href="#main">Skip to content</a>
 <nav class="cap" aria-label="Main">
   <a class="word" href="./">Moonrise</a>
-  <div class="caps">
+  <div class="caps" id="nav-links">
+    <button class="menu" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menu"><span></span><span></span></button>
     <a href="./#pricing">Pricing</a>
     <a href="./signin.html">Sign in</a>
     <a class="go" href="./#access">Get an invite</a>
   </div>
 </nav>
-<main class="legal">
+<main id="main" class="legal">
   <h1>Risk disclosure</h1>
   <p class="updated">Last updated December 2, 2026</p>
   <section id="futures-are-risky"><h2>Futures are risky</h2><p>Trading futures and options on futures involves substantial risk of loss and isn't suitable for everyone. Leverage means a small move can cause a large loss, and you can lose more than your initial margin. Only trade with money you can afford to lose.</p></section><section id="moonrise-is-a-tool-not-advice"><h2>Moonrise is a tool, not advice</h2><p>Calls in the Moonrise app come from an automated model. They are general and don't consider your finances, goals or risk tolerance. Moonrise is not registered as a commodity trading advisor or with any regulator. You decide whether to act on a call.</p></section><section id="hypothetical-performance"><h2>Hypothetical performance</h2><p>The track record figures on this site come from a backtest, not from real trading.</p><p>HYPOTHETICAL OR SIMULATED PERFORMANCE RESULTS HAVE CERTAIN LIMITATIONS. UNLIKE AN ACTUAL PERFORMANCE RECORD, SIMULATED RESULTS DO NOT REPRESENT ACTUAL TRADING. ALSO, SINCE THE TRADES HAVE NOT BEEN EXECUTED, THE RESULTS MAY HAVE UNDER- OR OVER-COMPENSATED FOR THE IMPACT, IF ANY, OF CERTAIN MARKET FACTORS, SUCH AS LACK OF LIQUIDITY. SIMULATED TRADING PROGRAMS IN GENERAL ARE ALSO SUBJECT TO THE FACT THAT THEY ARE DESIGNED WITH THE BENEFIT OF HINDSIGHT. NO REPRESENTATION IS BEING MADE THAT ANY ACCOUNT WILL OR IS LIKELY TO ACHIEVE PROFIT OR LOSSES SIMILAR TO THOSE SHOWN.</p><p>The backtest covers two years of hourly MNQ bars for one contract and doesn't include commissions, fees or slippage.</p></section><section id="data-and-systems"><h2>Data and systems</h2><p>Prices can be delayed or wrong, and software, networks and brokers fail. A kill switch and loss caps reduce risk but can't remove it.</p></section><section id="questions"><h2>Questions</h2><p>Write to <a href="mailto:__SUPPORT_EMAIL__">__SUPPORT_EMAIL__</a>.</p></section>
