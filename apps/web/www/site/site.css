@@ -194,7 +194,7 @@ h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; letter-spacing: -0.02
 
 .how { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); padding-bottom: 10vh; }
 .how-view { position: sticky; top: 14vh; align-self: start; height: 72vh; padding: 28px; overflow: hidden; }
-.pane { position: absolute; inset: 28px; display: grid; align-content: center; gap: 18px; opacity: 0; transform: scale(0.97); transition: opacity 420ms ease-out, transform 620ms var(--spring); }
+.pane { position: absolute; inset: 28px; display: grid; align-content: center; gap: 18px; opacity: 0; visibility: hidden; will-change: opacity, transform; }
 .pane.on { opacity: 1; transform: none; }
 .pane pre { margin: 0; font: clamp(11px, 1.05vw, 15px)/1.35 var(--mono); color: #c9d2f2; white-space: pre; overflow: hidden; }
 .steps { display: grid; }
@@ -323,3 +323,16 @@ footer { padding: 10vh var(--pad) 28px; display: grid; gap: 24px; overflow: hidd
 [hidden] { display: none !important; }
 .facts dd { white-space: nowrap; font-size: clamp(26px, 2.6vw, 40px); }
 .legal section { padding: 0; }
+
+.skip { position: fixed; z-index: 20; left: 16px; top: -80px; min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 12px; background: var(--moon); color: var(--night); font-weight: 500; text-decoration: none; transition: top 200ms ease-out; }
+.skip:focus { top: 16px; }
+.menu { display: none; }
+@media (max-width: 900px) {
+  .menu { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 11px; background: none; cursor: pointer; }
+  .menu span { display: block; width: 18px; height: 1.5px; background: var(--moon); transition: transform 320ms var(--spring); }
+  .menu[aria-expanded="true"] span:first-child { transform: translateY(3.25px) rotate(45deg); }
+  .menu[aria-expanded="true"] span:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+  .caps.open { position: absolute; top: 0; right: 0; flex-direction: column; align-items: stretch; width: min(280px, calc(100vw - 2 * var(--pad))); }
+  .caps.open .menu { align-self: flex-end; }
+  .caps.open a:not(.go) { display: flex; }
+}
