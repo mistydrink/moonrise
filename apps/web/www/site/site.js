@@ -9,6 +9,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const MONO = 'MoonMono, ui-monospace, monospace';
 let heroCovers = false;
+let pulse = () => {};
 
 function sky() {
   const c = $('#sky');
@@ -34,8 +35,36 @@ function sky() {
   }
   let shown = prog();
   const t0 = performance.now();
+  const tone = (cls) => {
+    const e = document.createElement('span');
+    e.className = cls;
+    e.hidden = true;
+    document.body.append(e);
+    const m = getComputedStyle(e).color.match(/[\d.]+/g) || [255, 255, 255];
+    e.remove();
+    return m.slice(0, 3).map((v) => +v / 255);
+  };
+  const tints = { up: tone('c up'), down: tone('c down') };
+  let tint = tints.up;
+  let hit = -1e9;
+  pulse = (dir) => {
+    tint = dir > 0 ? tints.up : tints.down;
+    hit = performance.now();
+  };
+  const ptr = [0, 0];
+  const aim = [0, 0];
+  if (matchMedia('(pointer: fine)').matches) {
+    addEventListener('pointermove', (e) => {
+      aim[0] = (e.clientX / innerWidth) * 2 - 1;
+      aim[1] = (e.clientY / innerHeight) * 2 - 1;
+    }, { passive: true });
+  }
   const loop = (now) => {
     shown += (prog() - shown) * 0.12;
+    ptr[0] += (aim[0] - ptr[0]) * 0.06;
+    ptr[1] += (aim[1] - ptr[1]) * 0.06;
+    b.set_pointer(ptr[0], ptr[1]);
+    b.set_tint(tint[0], tint[1], tint[2], 0.35 * Math.max(0, 1 - (now - hit) / 1200));
     if (!document.hidden && !heroCovers) b.draw((now - t0) / 1000, shown);
     requestAnimationFrame(loop);
   };
@@ -174,7 +203,23 @@ function market() {
     });
     read();
   };
-  const queue = () => queued || (queued = requestAnimationFrame(paint));
+  let lastMnq = 0;
+  let lastPulse = -1e9;
+  const tick = () => {
+    const i = index.MNQ;
+    if (i === undefined) return;
+    const px = parseFloat(feed.quote_price(i).replace(/,/g, ''));
+    const now = performance.now();
+    if (lastMnq && px !== lastMnq && now - lastPulse >= 2000) {
+      lastPulse = now;
+      pulse(px > lastMnq ? 1 : -1);
+    }
+    lastMnq = px;
+  };
+  const queue = () => queued || (queued = requestAnimationFrame(() => {
+    paint();
+    tick();
+  }));
   const card = $('.call');
   let called = false;
   const read = () => {
@@ -250,14 +295,38 @@ function market() {
 
 function steps() {
   const list = $$('.step');
+  const panes = $$('.pane');
   if (!list.length) return;
-  const set = (k) => {
-    list.forEach((s) => s.classList.toggle('on', s.dataset.step === k));
-    $$('.pane').forEach((p) => p.classList.toggle('on', p.dataset.step === k));
+  const keys = list.map((x) => x.dataset.step);
+  let raf = 0;
+  const scrub = () => {
+    raf = 0;
+    const mid = innerHeight / 2;
+    const centers = list.map((x) => {
+      const r = x.getBoundingClientRect();
+      return r.top + r.height / 2;
+    });
+    let pos = 0;
+    if (mid <= centers[0]) pos = 0;
+    else if (mid >= centers.at(-1)) pos = centers.length - 1;
+    else {
+      for (let i = 0; i < centers.length - 1; i++) {
+        if (mid >= centers[i] && mid < centers[i + 1]) pos = i + (mid - centers[i]) / (centers[i + 1] - centers[i]);
+      }
+    }
+    panes.forEach((p) => {
+      const i = keys.indexOf(p.dataset.step);
+      const v = Math.max(0, 1 - Math.abs(pos - i) * 2.2);
+      p.style.opacity = v.toFixed(3);
+      p.style.transform = reduce ? 'none' : `scale(${(0.97 + 0.03 * v).toFixed(4)})`;
+      p.style.visibility = v > 0 ? 'visible' : 'hidden';
+    });
+    list.forEach((x, i) => x.classList.toggle('on', Math.round(pos) === i));
   };
-  set(list[0].dataset.step);
-  const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && set(e.target.dataset.step)), { rootMargin: '-45% 0px -45% 0px' });
-  list.forEach((s) => io.observe(s));
+  const queue = () => raf || (raf = requestAnimationFrame(scrub));
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  scrub();
 }
 
 function form() {
