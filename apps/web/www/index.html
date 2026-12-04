@@ -15,6 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script src="./site/head.js"></script>
 <script src="./site/analytics.js"></script>
+<script src="./site/nav.js" defer></script>
 <link rel="preload" href="./fonts/ui.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/moon.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="./pkg/moonrise_intro_web.js">
@@ -22,10 +23,12 @@
 <script type="module" src="./site/site.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <canvas id="sky" aria-hidden="true"></canvas>
 <nav class="cap" aria-label="Main">
-  <a class="word" href="#top">Moonrise</a>
-  <div class="caps">
+  <a class="word" href="./">Moonrise</a>
+  <div class="caps" id="nav-links">
+    <button class="menu" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menu"><span></span><span></span></button>
     <a href="#agent">Agent</a>
     <a href="#record">Record</a>
     <a href="#risk">Risk</a>
@@ -34,7 +37,7 @@
     <a class="go" href="#access">Get an invite</a>
   </div>
 </nav>
-<main id="top">
+<main id="main">
   <section class="hero">
     <h1><span class="line"><span>A trading agent</span></span><span class="line"><span>for the overnight</span></span><span class="line"><span>session.</span></span></h1>
     <p class="lede">Moonrise watches five index futures while you sleep, calls the setups it trusts, and stays flat when it doesn't.</p>
