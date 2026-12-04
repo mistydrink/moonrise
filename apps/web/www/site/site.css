@@ -336,3 +336,18 @@ footer { padding: 10vh var(--pad) 28px; display: grid; gap: 24px; overflow: hidd
   .caps.open .menu { align-self: flex-end; }
   .caps.open a:not(.go) { display: flex; }
 }
+
+.intro body { overflow: hidden; }
+.intro .cap, .intro .hero > * { opacity: 0 !important; }
+.intro .hero .line > span, .handoff .hero .line > span { transform: none !important; transition: none !important; }
+.handoff .cap, .handoff .hero > * { transition: opacity 200ms ease-out !important; }
+.icursor { position: fixed; z-index: 5; left: 50%; top: 74%; transform: translate(-50%, -50%); font: 600 22px/1 var(--mono); color: #7fd6ff; text-shadow: 0 0 12px #7fd6ff, 0 0 28px #6a5cff; pointer-events: none; animation: blink 0.5s steps(1) infinite; transition: opacity 200ms; }
+.icursor.off { opacity: 0; animation: none; }
+@keyframes blink { 50% { opacity: 0; } }
+.amoon { position: fixed; inset: 0; z-index: 5; margin: 0; display: grid; place-items: center; background: var(--night); color: #7fd6ff; font: clamp(9px, 1.4vw, 15px)/1.1 var(--mono); transition: opacity 400ms ease-out; }
+.amoon.out { opacity: 0; }
+.plain main { animation: arrive 420ms ease-out both; }
+@keyframes arrive { from { opacity: 0; filter: blur(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .plain main { animation: none; }
+}
